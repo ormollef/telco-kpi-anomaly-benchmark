@@ -1,0 +1,10 @@
+candidate,status,evidence
+sklearn 1.3.2 vs 1.9.1,excluded,"IForest MAE identical to 1e-16 (0.278565 on both). PCA MAE 0.184726 vs 0.184560. results/sklearn_snapshot/"
+wrapper default hyperparameters instead of Optimal_Multi,excluded,"LOF n_neighbors=50 metric=euclidean recovers published column (MAE 0.013). Wrapper defaults are n_neighbors=30 metric=minkowski. IForest n_estimators=25 max_features=0.8; PCA n_components=0.25. tests/test_tsb_protocol.py::test_multi_hp_matches_tsb_ad_optimal_multi"
+pyod as a runtime dependency,excluded,"IForest.py / PCA.py comments say adapted from pyod; runtime imports are sklearn.ensemble.IsolationForest and sklearn.decomposition.PCA"
+published value is mean of several IForest seeds,excluded,"seed 0/42/123 MAE vs published: 0.279 / 0.261 / 0.266. Mean of three seeds still MAE 0.268"
+wrong published CSV (paper vs GitHub vs leaderboard),excluded as table-identity,"our copy matches GitHub benchmark_exp/benchmark_eval_results/multi_mergedTable_VUS-PR.csv exactly (max abs 0 on 26 files for IForest/LOF/PCA). Paper PDF reports 180-file means, not this per-file table"
+dataset bytes differ from authors 2024 dump,not excluded,"we hashed the 26 Eval files (eval_file_sha256.csv). Authors do not publish per-file checksums. TSB-AD-M was updated after the paper. LOF match makes large corruption unlikely but does not prove byte identity"
+numpy/scipy build behind the 0.18 PCA gap,excluded as the 0.18 gap,"sklearn 1.3.2 snapshot: numpy 1.26.4 scipy 1.13.1; main env numpy 1.26.4 scipy 1.17.1. PCA MAE moved by 0.00017"
+TSB-AD 1.5 always windows multivariate IForest/PCA (commit 684d383 2025-01-17) vs 2024 code that windowed only n_features==1,not excluded — leading candidate,"Replay scripts/replay_2024_windowing.py: PCA MAE 0.185 -> 0.0049 Spearman 0.990. IForest MAE 0.279 -> 0.073 Spearman 0.917. PCA recovered for practical purposes. IForest residual remains (008_MSL abs 0.394)"
+IForest residual after 2024 windowing replay,not excluded,"MAE 0.073. Largest files: 008_MSL 0.394, 017_MSL 0.335, 118_TAO 0.172. IsolationForest stochasticity / later normalize commits (a79f315, 9179dee) not fully isolated"

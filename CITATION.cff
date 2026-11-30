@@ -1,0 +1,68 @@
+cff-version: 1.2.0
+message: "Cite this software for the reproduction pipeline; cite the original papers for methods and datasets. Tag v0.1.0 is the snapshot to deposit on Zenodo; replace this message with the DOI once minted."
+title: "telco-kpi-anomaly-benchmark"
+version: "0.1.0"
+date-released: "2026-11-30"
+license: MIT
+type: software
+authors:
+  - name: "telco-kpi-anomaly-benchmark contributors"
+abstract: >
+  Honest reproduction of anomaly detectors on open data (TSB-AD-M and,
+  when available, IEEE DataPort TELCO). Isolation Forest, LOF and PCA
+  under the official TSB-AD protocol, plus a compact MTAD-GAT
+  reimplementation. Not a new method.
+keywords:
+  - anomaly detection
+  - time series
+  - TSB-AD
+  - telco KPI
+  - reproducibility
+preferred-citation:
+  type: conference-paper
+  title: "The Elephant in the Room: Towards A Reliable Time-Series Anomaly Detection Benchmark"
+  authors:
+    - family-names: Liu
+      given-names: Qinghua
+    - family-names: Paparrizos
+      given-names: John
+  year: 2024
+  conference:
+    name: NeurIPS
+  url: "https://github.com/thedatumorg/TSB-AD"
+references:
+  - type: article
+    title: "Scalable Context-Aware Graph Attention for Unsupervised Anomaly Detection in Large-Scale Mobile Networks"
+    authors:
+      - family-names: Malacarne
+        given-names: Sara
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2605.00482"
+  - type: article
+    title: "Multivariate Time-Series Anomaly Detection via Graph Attention Network"
+    authors:
+      - family-names: Zhao
+        given-names: Hang
+    year: 2020
+    conference:
+      name: ICDM
+  - type: software
+    title: TSB-AD
+    authors:
+      - family-names: Liu
+        given-names: Qinghua
+      - family-names: Paparrizos
+        given-names: John
+    year: 2024
+    url: "https://github.com/thedatumorg/TSB-AD"
+    notes: "Apache-2.0 package. Multivariate Eval tables in benchmark_exp/benchmark_eval_results/."
+  - type: data
+    title: TELCO
+    authors:
+      - family-names: García González
+        given-names: Gastón
+    year: 2023
+    doi: 10.21227/skpg-0539
+    notes: "IEEE DataPort. Login required; dblp lists access:closed. Not redistributed here."

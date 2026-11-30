@@ -1,9 +1,14 @@
 seed: 42
+seeds: [0, 42, 123]
 sliding_window_vus: 100
 
 tsb:
   n_series: 8
   detectors: [IForest, LOF, PCA]
+  eval_detectors: [IForest, LOF, PCA]
+  neural_files:
+    - 002_MSL_id_1_Sensor_tr_500_1st_900.csv
+    - 008_MSL_id_7_Sensor_tr_656_1st_1630.csv
 
 baselines:
   iforest_n_estimators: 100
@@ -13,7 +18,9 @@ baselines:
 
 mtad_gat:
   # Compact reimplementation. C-MTAD-GAT paper uses L=577, H=257, GRU=820 on TELCO.
-  window: 32
+  # Values below are the search defaults; neural-tune overwrites window/gru from Tuning.
+  # 20 epochs is still a small budget; do not rank this model against TSB-AD baselines.
+  window: 64
   horizon: 1
   stride: 1
   kernel_size: 7
@@ -21,13 +28,18 @@ mtad_gat:
   forecast_hidden: 64
   recon_hidden: 64
   dropout: 0.1
-  epochs: 8
+  epochs: 20
   batch_size: 64
   lr: 0.001
   gamma_recon: 1.0
   use_gatv2: true
   use_context: true
   tail_probability: 0.99
+  tune:
+    window: [32, 64]
+    gru_hidden: [64]
+    epochs: 10
+    seed: 0
 
 threshold:
   method: exponential_quantile

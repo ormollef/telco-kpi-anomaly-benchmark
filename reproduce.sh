@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# One-command reproduction. Uses the project conda env if present.
+# One-command v0.1 run: TSB-AD-M Eval subset (official protocol, several seeds).
+# TELCO is not downloaded (DataPort login / closed access; not paid; future work).
+# Compact MTAD-GAT on 26 Eval files is scripts/mtad_gat_eval.py, not this script.
 set -euo pipefail
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
@@ -20,5 +22,6 @@ echo "Using $($PYTHON -c 'import sys; print(sys.executable, sys.version.split()[
 "$PYTHON" -m pip install -e "$ROOT" -q
 "$PYTHON" -m pip install -r "$ROOT/requirements.txt" -q
 "$PYTHON" -m pytest "$ROOT/tests" -q
-"$PYTHON" -m telco_ad.cli reproduce --seed 42
-echo "Done. Tables are in results/"
+"$PYTHON" -m telco_ad.cli reproduce
+echo "Done. Tables are in results/. TELCO status is in results/telco_status.json"
+echo "A Zenodo DOI is intentionally not minted at v0.1; mint it after the Eval numbers look right."

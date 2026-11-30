@@ -1,0 +1,31 @@
+{
+  "tsb_samples": {
+    "tsb_u_ok": [
+      "001_NAB_id_1_Facility_tr_1007_1st_2014.csv",
+      "003_NAB_id_3_WebService_tr_1362_1st_1462.csv",
+      "004_NAB_id_4_Facility_tr_1007_1st_1437.csv",
+      "007_NAB_id_7_Traffic_tr_624_1st_2087.csv",
+      "012_NAB_id_12_Synthetic_tr_1007_1st_2787.csv",
+      "021_NAB_id_21_WebService_tr_500_1st_565.csv",
+      "142_MSL_id_3_Sensor_tr_1525_1st_4575.csv",
+      "535_SMAP_id_5_Sensor_tr_1113_1st_1890.csv"
+    ],
+    "tsb_u_missing": [],
+    "tsb_m_ok": [
+      "057_SMD_id_1_Facility_tr_4529_1st_4629.csv"
+    ],
+    "tsb_m_missing": []
+  },
+  "cooper": false,
+  "telco": {
+    "available_locally": false,
+    "source": "https://ieee-dataport.org/documents/telco",
+    "doi": "10.21227/skpg-0539",
+    "expected_layout": "data/raw/telco/{data,labels}_{train,val,test}.csv",
+    "note": "Malacarne et al. cite the public TELCO benchmark released with DC-VAE (Garc\u00eda Gonz\u00e1lez et al.). Files are on IEEE DataPort (DOI 10.21227/skpg-0539). Place the CSVs under data/raw/telco/ after download."
+  },
+  "cellularx": {
+    "available_locally": false,
+    "note": "No public dataset matching the name 'cellularX' (real KPIs from ~1000 users) could be verified. Drop CSVs into data/raw/cellularx/ if you have it. Related public alternatives: CellPAD, TelecomTS (Hugging Face AliMaatouk/TelecomTS)."
+  }
+}

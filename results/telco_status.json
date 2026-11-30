@@ -1,0 +1,10 @@
+{
+  "available_locally": false,
+  "source": "https://ieee-dataport.org/documents/telco",
+  "doi": "10.21227/skpg-0539",
+  "dblp": "https://dblp.org/rec/data/10/GonzalezTFGAC23",
+  "dataport_license": "Creative Commons Attribution (as shown on the DataPort page)",
+  "access": "closed",
+  "expected_layout": "data/raw/telco/{data,labels}_{train,val,test}.csv",
+  "note": "TELCO (García González et al., IEEE DataPort DOI 10.21227/skpg-0539) is the dataset Malacarne et al. use in §IV-A. The public page lists the zips but the download control is LOGIN TO ACCESS DATASET FILES. dblp records access:closed. IEEE DataPort individual subscriptions are paid ($40/month as of 2026-11); a free IEEE account is not sufficient for every dataset. This environment could not obtain the CSVs. Place them under data/raw/telco/ if you have access. Do not claim a TELCO reproduction until then."
+}

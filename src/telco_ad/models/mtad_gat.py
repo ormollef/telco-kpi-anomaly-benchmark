@@ -197,6 +197,7 @@ def train_mtad_gat(
     train_context: Optional[np.ndarray] = None,
     val_context: Optional[np.ndarray] = None,
     seed: int = 42,
+    verbose: bool = True,
 ) -> tuple[MTADGAT, dict]:
     torch.manual_seed(seed)
     window = int(cfg.get("window", 32))
@@ -222,7 +223,14 @@ def train_mtad_gat(
     tensors = [torch.from_numpy(x), torch.from_numpy(y)]
     if c is not None:
         tensors.append(torch.from_numpy(c))
-    loader = DataLoader(TensorDataset(*tensors), batch_size=int(cfg.get("batch_size", 64)), shuffle=True)
+    g = torch.Generator()
+    g.manual_seed(int(seed))
+    loader = DataLoader(
+        TensorDataset(*tensors),
+        batch_size=int(cfg.get("batch_size", 64)),
+        shuffle=True,
+        generator=g,
+    )
     opt = torch.optim.Adam(model.parameters(), lr=float(cfg.get("lr", 1e-3)))
     gamma = float(cfg.get("gamma_recon", 1.0))
     epochs = int(cfg.get("epochs", 8))
@@ -243,7 +251,8 @@ def train_mtad_gat(
             opt.step()
             losses.append(float(loss.item()))
         history.append(float(np.mean(losses)))
-        tqdm.write(f"mtad-gat epoch {epoch + 1}/{epochs} loss={history[-1]:.4f}")
+        if verbose:
+            tqdm.write(f"mtad-gat epoch {epoch + 1}/{epochs} loss={history[-1]:.4f}")
     model.eval()
     extras = {"train_loss": history, "device": str(device)}
     if val_values is not None and len(val_values) > window + horizon:

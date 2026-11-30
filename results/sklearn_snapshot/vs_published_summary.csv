@@ -1,0 +1,3 @@
+detector,n_series,mean_ours,mean_published,mae,rmse,spearman,pipeline_ok,note
+IForest,26,0.4500784174900953,0.2799849108488921,0.2785648030449334,0.3660444606328196,0.3935042735042734,False,Protocol matches on LOF. IForest/PCA MAE vs the 2024 table is not reproduced away by pinning sklearn==1.3.2 (TSB-AD be4f095). Cause not established. See results/sklearn_snapshot/.
+PCA,26,0.3407845668504909,0.2585856171860588,0.1845597181839971,0.2578422512482686,0.647179487179487,False,Protocol matches on LOF. IForest/PCA MAE vs the 2024 table is not reproduced away by pinning sklearn==1.3.2 (TSB-AD be4f095). Cause not established. See results/sklearn_snapshot/.

@@ -51,6 +51,23 @@ def load_tsb_dir(kind: str = "u", limit: int | None = None) -> list[SeriesBundle
     return bundles
 
 
+def load_tsb_named(kind: str, names: list[str]) -> list[SeriesBundle]:
+    folder = RAW_DIR / f"tsb-ad-{kind.lower()}"
+    bundles = []
+    for name in names:
+        path = folder / name
+        if not path.exists():
+            matches = list(folder.rglob(name))
+            path = matches[0] if matches else path
+        if not path.exists():
+            continue
+        try:
+            bundles.append(load_tsb_file(path))
+        except Exception:
+            continue
+    return bundles
+
+
 def _read_telco_table(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
     # First column is timestamp; remaining columns are TS1..TS12 (names vary).
@@ -137,17 +154,30 @@ def load_telco() -> SeriesBundle | None:
 
 def load_cooper(max_cells: int = 1, inject_anomalies: bool = True, seed: int = 42) -> list[SeriesBundle]:
     """Load COOPER cells. The public dump has no AD labels; we optionally inject them."""
-    path = RAW_DIR / "cooper" / "cooper.parquet"
-    csv_fallback = list((RAW_DIR / "cooper").glob("*.csv"))
+    root = RAW_DIR / "cooper"
+    path = root / "cooper.parquet"
+    extra = []
+    if root.exists():
+        extra = [p for p in list(root.rglob("*.parquet")) + list(root.rglob("*.csv")) if p.stat().st_size > 1024]
+    csv_fallback = [p for p in extra if p.suffix.lower() == ".csv"]
+    parquet_fallback = [p for p in extra if p.suffix.lower() == ".parquet"]
+    if not path.exists() and parquet_fallback:
+        path = parquet_fallback[0]
     if not path.exists() and not csv_fallback:
         return []
+    df = None
     if path.exists():
         try:
             df = pd.read_parquet(path)
         except Exception:
-            return []
-    else:
+            try:
+                df = pd.read_csv(path)
+            except Exception:
+                df = None
+    if df is None and csv_fallback:
         df = pd.read_csv(csv_fallback[0])
+    if df is None:
+        return []
 
     cell_col = next((c for c in df.columns if "cell" in c.lower()), None)
     time_col = next((c for c in df.columns if "time" in c.lower() or "date" in c.lower()), None)

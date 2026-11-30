@@ -1,0 +1,3 @@
+file,dataset,detector,n_seeds,VUS-PR_mean,VUS-PR_std,AUC-PR_mean,n,n_features,protocol
+002_MSL_id_1_Sensor_tr_500_1st_900,002_MSL_id_1_Sensor_tr_500_1st_900,"MTAD-GAT (our reimplementation, compact)",3,0.19892354244137977,0.0026285999720730494,0.28523005404601665,1827,55,TSB-AD-M official (full series) + compact training budget
+008_MSL_id_7_Sensor_tr_656_1st_1630,008_MSL_id_7_Sensor_tr_656_1st_1630,"MTAD-GAT (our reimplementation, compact)",3,0.9426816820396241,0.003970787715934518,0.8910736057133253,2625,55,TSB-AD-M official (full series) + compact training budget

@@ -1,0 +1,5 @@
+{
+  "window": 64,
+  "gru_hidden": 64,
+  "median_vus_pr": 0.20324267928159526
+}

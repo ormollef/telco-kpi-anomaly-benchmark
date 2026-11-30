@@ -1,5 +1,6 @@
 .conda/
 .venv/
+.venv-sklearn132/
 .env
 __pycache__/
 *.py[cod]
@@ -24,9 +25,13 @@ outputs/
 *.pkl
 *.log
 
-# keep committed result tables
+# keep committed result tables and the published TSB-AD reference
 !results/
 results/*.png
-results/*.json
+!results/figures/
 !results/*.csv
 !results/*.md
+!results/*.json
+!results/reference/
+!results/sklearn_snapshot/
+!results/sklearn_snapshot/**
