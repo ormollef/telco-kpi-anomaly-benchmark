@@ -1,0 +1,61 @@
+{
+  "Optimal_Multi_algo_HP_dict_package_1.5": {
+    "IForest": {"n_estimators": 25, "max_features": 0.8},
+    "LOF": {"n_neighbors": 50, "metric": "euclidean"},
+    "PCA": {"n_components": 0.25}
+  },
+  "passed_at_runtime": {
+    "IForest": {
+      "slidingWindow": 100,
+      "n_estimators": 25,
+      "max_features": 0.8,
+      "random_state": 0,
+      "n_jobs": 1
+    },
+    "LOF": {
+      "slidingWindow": 1,
+      "n_neighbors": 50,
+      "metric": "euclidean"
+    },
+    "PCA": {
+      "slidingWindow": 100,
+      "n_components": 0.25
+    }
+  },
+  "instance_after_construction": {
+    "IForest": {
+      "n_estimators": 25,
+      "max_features": 0.8,
+      "slidingWindow": 100,
+      "random_state": 0,
+      "n_jobs": 1,
+      "normalize": true
+    },
+    "PCA_via_run_PCA": {
+      "n_components": 0.25,
+      "slidingWindow": 100
+    }
+  },
+  "class_defaults_overridden_by_Optimal_Multi": {
+    "IForest": {"n_estimators": "100 -> 25", "max_features": "1.0 -> 0.8"},
+    "PCA": {"n_components": "None -> 0.25"}
+  },
+  "Optimal_Multi_history": {
+    "be4f095_2024-07-19": {
+      "IForest": {"n_estimators": 100, "max_features": 0.4},
+      "LOF": {"n_neighbors": 40, "metric": "manhattan"},
+      "PCA": {"n_components": 0.75}
+    },
+    "27150f8_2024-10-26": {
+      "IForest": {"n_estimators": 150, "max_features": 0.4},
+      "LOF": {"n_neighbors": 50, "metric": "euclidean"},
+      "PCA": {"n_components": 0.25}
+    },
+    "f2bf6b3_2024-11-06_onward": {
+      "IForest": {"n_estimators": 25, "max_features": 0.8},
+      "LOF": {"n_neighbors": 50, "metric": "euclidean"},
+      "PCA": {"n_components": 0.25}
+    }
+  },
+  "note": "LOF matching the published column is not used as proof of IForest/PCA HPs. IForest and PCA kwargs were read from the constructed instances and match Optimal_Multi in TSB-AD 1.5. slidingWindow is not in Optimal_Multi; 100/1 are wrapper defaults."
+}

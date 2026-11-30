@@ -211,10 +211,10 @@ def compare_to_published(
                 note = "Close to published TSB-AD-M VUS-PR on this subset."
             elif det in {"IForest", "PCA"}:
                 note = (
-                    "Protocol matches on LOF. sklearn 1.3.2 is excluded. "
-                    "2024-style multivariate Window.convert replay recovers PCA "
-                    "(MAE 0.005) and cuts IForest MAE 0.279→0.073. "
-                    "See docs/report.md §4.4 and results/sklearn_snapshot/."
+                    "Protocol matches on LOF. TSB-AD 1.5 IForest/PCA disagree "
+                    "with the GitHub CSV. Pre-684d383 replay (no multivariate "
+                    "window; IForest zscore axis=1) is consistent with both "
+                    "on 26/180 files. See docs/report.md §4.4."
                 )
             else:
                 note = "MAE above 0.08 — inspect protocol (HP, full-series eval, window)."

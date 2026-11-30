@@ -1,6 +1,7 @@
 {
   "hypothesis": "IForest/PCA MAE vs the published TSB-AD-M table is caused by sklearn 1.9.1 vs the 2024 TSB-AD pin scikit_learn==1.3.2 (commit be4f095).",
-  "outcome": "not reproduced; cause not established",
+  "outcome": "sklearn version ruled out for the TSB-AD 1.5 path; IForest VUS-PR table identical to within floating-point tolerance",
+  "later_reconstruction": "pre-684d383 IForest (no Window.convert, zscore axis=1 ddof=1, f2bf6b3 HPs, seed 0, sklearn 1.9.1, numpy 1.26.4) is consistent with the GitHub CSV on 26/180 Eval files: MAE 1.35e-16. See iforest_f2bf6b3_nowindow_zscore.csv and docs/report.md §4.4.",
   "pin_source": "https://github.com/TheDatumOrg/TSB-AD/blob/be4f095/requirements.txt",
   "snapshot_env": {
     "python": "3.11.18",
@@ -9,29 +10,11 @@
     "scipy": "1.13.1",
     "TSB-AD": "1.5"
   },
-  "project_env": {
-    "python": "3.11.18",
-    "sklearn": "1.9.1",
-    "TSB-AD": "1.5"
-  },
-  "protocol": "same 26 Eval files, Optimal_Multi HP, full-series scores, find_length_rank(channel 0), IForest random_state=0 n_jobs=1",
   "mae": {
     "IForest_sklearn_1.9.1": 0.2785648030449334,
     "IForest_sklearn_1.3.2": 0.2785648030449334,
     "PCA_sklearn_1.9.1": 0.18472560285839867,
-    "PCA_sklearn_1.3.2": 0.18455971818399716
-  },
-  "excluded": [
-    "Eval vs Tuning split (files are the published Eval names)",
-    "TSB-AD wrappers and Optimal_Multi hyperparameters",
-    "IForest seed (class default 0; n_jobs=1)",
-    "VUS buffer (LOF MAE 0.013, Spearman 0.986; TAO LOF exact after find_length_rank)",
-    "sklearn 1.3.2 vs 1.9.1 (IForest MAE identical to 1e-16; PCA MAE changes by <0.0002)"
-  ],
-  "not_tested": [
-    "TSB-AD detector source at be4f095 vs package 1.5",
-    "BLAS / numpy build used for the published CSV",
-    "whether the public multi_mergedTable_VUS-PR.csv column is exactly Run_Detector_M.py output for these files"
-  ],
-  "issue": "not opened; sklearn version was the candidate cause and it is excluded"
+    "PCA_sklearn_1.3.2": 0.18455971818399716,
+    "IForest_f2bf6b3_nowindow_zscore": 1.3517499085880812e-16
+  }
 }

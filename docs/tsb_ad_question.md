@@ -1,50 +1,38 @@
 # Question for TSB-AD (not a bug report)
 
-Status: draft. This checkout has no `gh` login and no GitHub remote. Paste
-into a GitHub issue or discussion on
-[thedatumorg/TSB-AD](https://github.com/thedatumorg/TSB-AD) if you file it.
-Tone: question, not “you have a bug”.
+Paste into a GitHub discussion or issue on
+[thedatumorg/TSB-AD](https://github.com/thedatumorg/TSB-AD) **after** this
+repository is public, and add the repo URL. Tone: question, not “you have a
+bug”.
 
 ---
 
-**Title:** How was `multi_mergedTable_VUS-PR.csv` produced for multivariate IForest / PCA?
+**Title:** How were the multivariate IForest and PCA columns in `multi_mergedTable_VUS-PR.csv` produced?
 
-We are reproducing the official TSB-AD-M protocol on 26 Eval files (MSL / SMAP / TAO) with package **TSB-AD 1.5**. We are **not** claiming an error in the benchmark; we would like to know which detector source the published multivariate IForest and PCA columns came from.
+We ran the official TSB-AD-M protocol on **26 of 180** Eval files (MSL / SMAP / TAO). We are not claiming an error in the benchmark.
 
-**What matches**
+**What matched under TSB-AD 1.5.** LOF matches the current GitHub CSV on these 26 files (MAE 0.013, Spearman 0.986): `Optimal_Multi` as in package 1.5, full-series scores, `get_metrics` with `find_length_rank` on channel 0.
 
-- LOF recovers the published column on these 26 files: MAE 0.013, Spearman 0.986. On the four TAO series the LOF match is exact. We use `Optimal_Multi_algo_HP_dict`, full-series scores, and `get_metrics` with `slidingWindow = find_length_rank(data[:,0], rank=1)` as in `benchmark_exp/Run_Detector_M.py`.
-- Our copy of the published numbers is identical to the current GitHub file `benchmark_exp/benchmark_eval_results/multi_mergedTable_VUS-PR.csv` (max absolute difference 0 on these 26 files).
+**What did not match under TSB-AD 1.5.**
 
-**What does not match under TSB-AD 1.5**
+| Detector | Mean VUS-PR (TSB-AD 1.5) | GitHub CSV (same 26 files) | MAE |
+|----------|--------------------------|----------------------------|-----|
+| LOF | 0.204 | 0.200 | 0.013 |
+| IForest (seed 0) | 0.450 | 0.280 | 0.279 |
+| PCA | 0.340 | 0.259 | 0.185 |
 
-| Detector | Mean VUS-PR (ours, TSB-AD 1.5) | Published (same 26 files) | MAE | Spearman |
-|----------|--------------------------------|---------------------------|-----|----------|
-| LOF | 0.204 | 0.200 | 0.013 | 0.986 |
-| IForest (seed 0) | 0.450 | 0.280 | 0.279 | 0.394 |
-| PCA | 0.340 | 0.259 | 0.185 | 0.647 |
+**What we found.** `git diff` between `f2bf6b3` (2024-11-06) and `684d383` (2025-01-17) shows that before `684d383`, `run_IForest` passed `sub=False` (no `Window.convert` on multivariate input) and IForest applied `zscore(X, axis=1, ddof=1)`. Replaying that older IForest on these 26 files is **consistent with** the GitHub IForest column (MAE 1.35×10⁻¹⁶). Skip-window PCA is consistent with the PCA column (MAE 0.0049). Replay: `scripts/replay_2024_windowing.py --iforest-zscore` (Python 3.11, scikit-learn **1.9.1**, numpy **1.26.4**, scipy 1.17.1, TSB-AD 1.5). Other equivalent code paths are not ruled out. We did not replay the remaining 154 Eval series.
 
-**What we excluded**
+**Question.** Were the multivariate IForest and PCA columns in `multi_mergedTable_VUS-PR.csv` produced with the pre-`684d383` detectors (`sub=False`, IForest `zscore` on axis 1) and `Optimal_Multi` as of `f2bf6b3`? If a TSB-AD 1.5 user should treat those two columns as tied to that source, that would be useful to document.
 
-1. **sklearn version.** TSB-AD commit `be4f095` (2024-07-19) pins `scikit_learn==1.3.2`. Re-running IForest and PCA on sklearn 1.3.2 vs 1.9.1 leaves IForest MAE identical to working precision (difference < 1e-16). PCA MAE moves by < 0.0002. sklearn version is excluded.
-2. **Hyperparameters.** If we had used wrapper defaults (`LOF n_neighbors=30`, `metric=minkowski`), LOF would not match. We pass `Optimal_Multi` (`n_estimators=25`, `max_features=0.8`; `n_neighbors=50`, `metric=euclidean`; `n_components=0.25`).
-3. **pyod.** Runtime imports are `sklearn.ensemble.IsolationForest` and `sklearn.decomposition.PCA`.
-4. **Averaging IForest seeds.** Seeds `{0, 42, 123}` give MAE 0.279 / 0.261 / 0.266 vs the published column. The mean of those three runs is still MAE 0.268.
-5. **Wrong table file.** See identity with the GitHub CSV above.
+<details>
+<summary>What we ruled out or could not check</summary>
 
-**What we could not exclude**
+1. **sklearn version.** sklearn 1.3.2 vs 1.9.1 leaves the IForest VUS-PR table identical to within floating-point tolerance on the 1.5 path.
+2. **Hyperparameters.** Constructed instances: IForest `n_estimators=25`, `max_features=0.8`, `random_state=0`; PCA `n_components=0.25`. These equal `Optimal_Multi` in TSB-AD 1.5. We do not treat the LOF match as proof of the IForest/PCA HPs.
+3. **Three IForest seeds.** Seeds `{0, 42, 123}` on the 1.5 path still give MAE 0.268.
+4. **pyod.** Runtime imports are sklearn IsolationForest and sklearn PCA.
+5. **Series files.** We have no author checksums. The replay matches the current GitHub CSV to 1e-16 on all 26 files, which is consistent with our copies matching those used to produce it. We cannot say more about the 2024 data dump or the table in the paper. Our reference is the current repo CSV, not the paper PDF.
+6. **008_MSL without zscore.** 12 seeds, std 0.13, range 0.20–0.56; did not reach the published 0.875 in those 12 seeds. With zscore axis=1, seed 0 matches.
 
-TSB-AD 1.5 always calls `Window(window=slidingWindow).convert(X)` inside IForest and PCA, including when `n_features > 1` (commit `684d383`, 2025-01-17, “add window function for multivariate”). Commit `be4f095` (2024-07-19) windowed only when `n_features == 1`.
-
-Replaying that 2024 rule (identity `Window.convert` on multivariate input, same HPs and metric window) on the same 26 files:
-
-| Detector | MAE vs published | Spearman |
-|----------|------------------|----------|
-| PCA | **0.0049** | **0.990** |
-| IForest (seed 0) | 0.073 | 0.917 |
-
-PCA is recovered for practical purposes. IForest is much closer than 0.279 but not closed (largest residual: `008_MSL`, abs 0.394). We hashed our 26 Eval files; we did not find author checksums, so a dataset-version difference is still possible.
-
-**Question**
-
-Did the published multivariate IForest and PCA columns in `multi_mergedTable_VUS-PR.csv` come from the 2024 detectors that skip `Window.convert` when `n_features > 1`? If a later TSB-AD 1.5 user should treat those two columns as tied to the pre-`684d383` source, that would be useful to document. Happy to share commands, environment pins, and per-file tables.
+</details>

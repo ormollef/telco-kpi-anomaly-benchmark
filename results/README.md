@@ -17,10 +17,9 @@ CSV files in this folder are the deliverable tables.
 `paper_reported_telco.csv` and the published TSB-AD reference are committed.
 The rest appear after `./reproduce.sh`.
 
-v0.1 sanity check: LOF MAE 0.013 / Spearman 0.986 (protocol pass). sklearn
-1.3.2 is excluded for the IForest/PCA gap. 2024-style multivariate
-`Window.convert` recovers PCA (MAE 0.005) and cuts IForest MAE to 0.073.
-See `sklearn_snapshot/exclusion_checklist.csv` and `docs/report.md` §4.4.
-Compact MTAD-GAT: `neural_eval.csv` (78 runs). Our-run comparison:
-`our_runs_per_series.csv`, `our_runs_wilcoxon.csv` — not the published
-TSB-AD table.
+v0.1.1: LOF MAE 0.013 / Spearman 0.986 on 26 of 180 Eval files. sklearn
+1.3.2 is ruled out for the TSB-AD 1.5 IForest gap. Pre-`684d383` IForest
+(no window, zscore axis=1; sklearn 1.9.1, numpy 1.26.4) is consistent with
+the GitHub CSV (MAE 1.35e-16). Skip-window PCA MAE 0.005. `our_runs_per_series.csv`
+has `IForest_le2024` for CSV check only; Wilcoxon uses TSB-AD 1.5 IForest
+with Holm on the three MTAD-GAT pairs.

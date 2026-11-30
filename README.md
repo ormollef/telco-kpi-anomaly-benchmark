@@ -3,31 +3,31 @@
 Honest **reproduction** of anomaly detectors on open data. This repository
 does not propose a new method.
 
-v0.1 answers two questions:
+v0.1.1 answers two questions on **26 of 180** TSB-AD-M Eval series
+(MSL / SMAP / TAO):
 
 1. Do Isolation Forest, LOF and PCA, run with the **official TSB-AD
-   multivariate protocol**, recover the published TSB-AD-M VUS-PR numbers on a
-   26-series Eval subset (several IForest seeds)?
-2. Where they do not, which candidate causes can be **excluded**, and which
-   cannot?
+   multivariate protocol**, match the current GitHub VUS-PR CSV?
+2. Where they do not under TSB-AD 1.5, which candidate causes can be ruled
+   out, and which reconstruction is consistent with that CSV?
 
-LOF matches the published column (MAE 0.013, Spearman 0.986). A fixed VUS
-buffer of 100 was a protocol bug on TAO; the official per-series window
-fixes it. Pinning sklearn to 1.3.2 leaves the IForest VUS-PR table identical
-to working precision — sklearn version is **excluded**. Replaying the 2024
-rule that skipped `Window.convert` on multivariate IForest/PCA recovers PCA
-(MAE 0.005) and cuts IForest MAE from 0.279 to 0.073; that windowing change
-is **not excluded**. Compact MTAD-GAT on the same 26 files has mean VUS-PR
-0.404 and **median 0.214**. Comparisons with IForest/LOF/PCA are **our
-runs**, not the published TSB-AD table. Hyperparameters came from Tuning,
-not Eval.
+LOF matches the CSV (MAE 0.013, Spearman 0.986). A fixed VUS buffer of 100
+was a protocol bug on TAO. sklearn 1.3.2 vs 1.9.1 leaves the IForest table
+identical to within floating-point tolerance on the TSB-AD 1.5 path.
+Replaying the pre-`684d383` detectors (no multivariate `Window.convert`;
+IForest `zscore` on axis 1; scikit-learn 1.9.1, numpy 1.26.4) is
+**consistent with** the GitHub CSV on these 26 files (PCA MAE 0.005;
+IForest MAE 1.35×10⁻¹⁶). Other equivalent paths are not ruled out.
+Compact MTAD-GAT: mean 0.404, **median 0.214**. Comparisons use TSB-AD
+**1.5** IForest (**our runs**), not the GitHub table and not the ≤2024
+replay.
 
 The headline claim of the repo — reproducing C-MTAD-GAT on **TELCO** — is
 **not** confirmed. IEEE DataPort requires login; dblp records `access:
 closed`; we do not pay for a DataPort subscription. TELCO is future work.
 See [TELCO access](#telco-access-future-work-not-paid).
 
-Tag `v0.1.0` is the snapshot to deposit on Zenodo. This tree does not
+Mint the Zenodo DOI from tag **`v0.1.1`**, not `v0.1.0`. This tree does not
 contain a DOI yet. Do not wait for TSB-AD authors or TELCO access.
 
 > Official C-MTAD-GAT code was not found (paper page, GitHub, Hugging Face,
@@ -104,14 +104,15 @@ IForest compared at seed 0 (class default). Full table:
 | IForest | 0.450 | 0.280 | 0.279 | 0.394 | fail under TSB-AD 1.5 |
 | PCA | 0.340 | 0.259 | 0.185 | 0.647 | fail under TSB-AD 1.5 |
 
-LOF matches the published column, so splits, hyperparameters, full-series
-scoring and the VUS-PR window are the TSB-AD ones. A global VUS buffer of 100
-was a protocol bug on TAO; `find_length_rank` on channel 0 is the official
-rule. sklearn 1.3.2 vs 1.9.1 leaves IForest MAE identical (`< 1e-16`) — that
-is identity of the **VUS-PR table**, not bitwise score vectors. Replaying
-2024 multivariate windowing (`scripts/replay_2024_windowing.py`) recovers
-PCA (MAE 0.005, Spearman 0.990) and cuts IForest MAE to 0.073. Checklist:
-`docs/report.md` §4.4. Question for the authors: `docs/tsb_ad_question.md`.
+LOF matches the current GitHub CSV, so splits, full-series scoring and the
+VUS-PR window are the TSB-AD ones. IForest/PCA HPs were read from the
+constructed instances (`applied_hparams.json`), not inferred from LOF.
+sklearn 1.3.2 vs 1.9.1 leaves IForest MAE identical to within floating-point
+tolerance on the 1.5 path — identity of the VUS-PR table, not of score
+vectors. Replaying pre-`684d383` IForest (no window, `zscore` axis=1;
+scikit-learn 1.9.1, numpy 1.26.4) is consistent with the GitHub IForest
+column on these 26 files (MAE 1.35×10⁻¹⁶). Skip-window PCA: MAE 0.005.
+Checklist: `docs/report.md` §4.4. Question: `docs/tsb_ad_question.md`.
 
 IForest seed std across `{0,42,123}` is 0.033 on average (median 0.018, max
 0.195 on SMAP 148). Do not treat a single seed, or the mean of those stds, as
@@ -125,10 +126,11 @@ seeds `{0,42,123}`, 20 epochs) is a **log, not a ranking**:
 | VUS-PR | 0.404 | **0.214** | 0.086 | 0.688 | 0.015 | 1.000 |
 
 TAO saturates near 1.0 and pulls the mean; several SMAP/MSL series sit below
-0.1. **In our setup** (26 files, one HP set, 20 epochs) a paired Wilcoxon
-test does not separate MTAD-GAT from IForest (p=0.58) or PCA (p=0.35);
-MTAD-GAT beats LOF (p=6×10⁻⁶). Per-series winners: MTAD-GAT 11, IForest 9,
-PCA 6, LOF 0. Those are **our runs**, not the TSB-AD published table.
+0.1. IForest in this comparison is **TSB-AD 1.5** (always window), not the
+≤2024 replay (that column is CSV-check only). **In our setup** (26 files,
+one HP set, 20 epochs): MTAD-GAT vs IForest p=0.58 (Holm **0.71**); vs PCA
+p=0.35 (Holm **0.71**); vs LOF p=6.2×10⁻⁶ (Holm **1.9×10⁻⁵**). Per-series
+winners: MTAD-GAT 11, IForest 9, PCA 6, LOF 0. Those are **our runs**.
 Train-loss is in the CSV only. Tables: `results/neural_eval.csv`,
 `results/our_runs_per_series.csv`. Re-run: `telco-ad neural-tune` then
 `telco-ad neural --eval-all`.

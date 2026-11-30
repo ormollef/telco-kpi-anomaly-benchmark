@@ -33,7 +33,7 @@ def load_tsb_file(path: Path) -> SeriesBundle:
         train_end=train_end,
         feature_names=[c for c in df.columns if c != "Label"],
         source="TSB-AD",
-        notes=str(path),
+        notes=path.name,
     )
 
 
