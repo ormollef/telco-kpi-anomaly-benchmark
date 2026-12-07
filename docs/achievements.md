@@ -21,7 +21,7 @@ Software DOI: [10.5281/zenodo.24918581](https://doi.org/10.5281/zenodo.24918581)
 Concept DOI: [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580)  
 GitHub Release: https://github.com/ormollef/telco-kpi-anomaly-benchmark/releases/tag/v0.1.1  
 Zenodo: https://zenodo.org/records/24918581  
-TSB-AD discussion: *—*
+TSB-AD issue: https://github.com/thedatumorg/TSB-AD/issues/97
 
 ## Protocol
 

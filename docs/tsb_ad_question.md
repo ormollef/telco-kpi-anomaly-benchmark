@@ -1,9 +1,8 @@
 # Question for TSB-AD (not a bug report)
 
-Paste into a GitHub discussion or issue on
-[thedatumorg/TSB-AD](https://github.com/thedatumorg/TSB-AD). Tone: question,
-not “you have a bug”. Repository:
-https://github.com/ormollef/telco-kpi-anomaly-benchmark
+Opened as [thedatumorg/TSB-AD#97](https://github.com/thedatumorg/TSB-AD/issues/97)
+(issue; Discussions are off). Tone: question, not “you have a bug”.
+Repository: https://github.com/ormollef/telco-kpi-anomaly-benchmark
 Software DOI: https://doi.org/10.5281/zenodo.24918581
 
 ---

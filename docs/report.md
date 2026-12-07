@@ -439,10 +439,10 @@ Paparrizos (TSB-AD, https://github.com/thedatumorg/TSB-AD), Zhao et al.
 Do not wait for TSB-AD authors or for TELCO access to call v0.1 done. v0.2,
 in order of value:
 
-1. After the repo is public, file `docs/tsb_ad_question.md` as a GitHub
-   discussion or issue, with a link to this repository. Do not wait for a
-   reply. The reconstruction is: on 26 Eval files the GitHub IForest/PCA
-   columns are consistent with pre-`684d383` detectors at `f2bf6b3` HPs.
+1. Filed as [TSB-AD#97](https://github.com/thedatumorg/TSB-AD/issues/97)
+   (`docs/tsb_ad_question.md`). Do not wait for a reply. The reconstruction
+   is: on 26 Eval files the GitHub IForest/PCA columns are consistent with
+   pre-`684d383` detectors at `f2bf6b3` HPs.
 2. Treat TSB-AD 1.5 IForest/PCA as a different detector from that CSV
    unless the authors say otherwise.
 3. TELCO remains future work unless licensed access is obtained. If it is,
