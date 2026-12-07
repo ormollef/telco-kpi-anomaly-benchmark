@@ -183,6 +183,8 @@ def compare_to_published(
             fname = str(r["file"]).strip()
             if fname not in pub.index or det not in pub.columns:
                 continue
+            if r.get("VUS-PR") is None or (isinstance(r["VUS-PR"], float) and np.isnan(r["VUS-PR"])):
+                continue
             ours_v = float(r["VUS-PR"])
             pub_v = float(pub.loc[fname, det])
             rows.append(
@@ -239,27 +241,56 @@ def run_official_eval(
     detectors: Iterable[str] = ("IForest", "LOF", "PCA"),
     seeds: Iterable[int] = (0, 42, 123),
     sliding_window: int | None = None,
+    resume_csv: Path | None = None,
 ) -> pd.DataFrame:
     from telco_ad.data.loaders import load_tsb_file
 
     from tqdm import tqdm
 
     rows: list[dict[str, Any]] = []
+    done: set[tuple[str, str, int]] = set()
+    if resume_csv is not None and resume_csv.exists():
+        prev = pd.read_csv(resume_csv)
+        rows = prev.to_dict("records")
+        for r in rows:
+            done.add((str(r["file"]), str(r["detector"]), int(r["seed"])))
     det_list = list(detectors)
     seed_list = [int(s) for s in seeds]
     file_list = list(files)
     for path in tqdm(file_list, desc="TSB-AD-M official eval"):
-        bundle = load_tsb_file(path)
-        data = bundle.values
-        labels = bundle.labels.max(axis=1) if bundle.labels.ndim > 1 else bundle.labels.ravel()
+        try:
+            bundle = load_tsb_file(path)
+            data = bundle.values
+            labels = bundle.labels.max(axis=1) if bundle.labels.ndim > 1 else bundle.labels.ravel()
+        except Exception as exc:  # noqa: BLE001 — keep the rest of a long eval
+            rows.append(
+                {
+                    "file": path.name,
+                    "dataset": path.stem,
+                    "source": "error",
+                    "n": None,
+                    "n_features": None,
+                    "metric_window": None,
+                    "detector": "LOAD",
+                    "seed": -1,
+                    "VUS-PR": None,
+                    "note": f"load failed: {exc}",
+                    "protocol": "TSB-AD-M official (full series, Optimal_Multi HP)",
+                }
+            )
+            if resume_csv is not None:
+                pd.DataFrame(rows).to_csv(resume_csv, index=False)
+            continue
         for det in det_list:
             run_seeds = seed_list if det == "IForest" else [OFFICIAL_IFOREST_SEED]
             for seed in run_seeds:
-                scores = score_detector(det, data, seed=seed)
-                metric_window = series_metric_window(data) if sliding_window is None else int(sliding_window)
-                metrics = official_vus_pr(scores, labels, sliding_window=metric_window)
-                rows.append(
-                    {
+                if (path.name, det, int(seed)) in done:
+                    continue
+                try:
+                    scores = score_detector(det, data, seed=seed)
+                    metric_window = series_metric_window(data) if sliding_window is None else int(sliding_window)
+                    metrics = official_vus_pr(scores, labels, sliding_window=metric_window)
+                    row = {
                         "file": path.name,
                         "dataset": bundle.name,
                         "source": bundle.source,
@@ -275,7 +306,23 @@ def run_official_eval(
                         "Affiliation-F": metrics.get("Affiliation-F"),
                         "protocol": "TSB-AD-M official (full series, Optimal_Multi HP)",
                     }
-                )
+                except Exception as exc:  # noqa: BLE001
+                    row = {
+                        "file": path.name,
+                        "dataset": bundle.name,
+                        "source": bundle.source,
+                        "n": bundle.n_timesteps,
+                        "n_features": bundle.n_features,
+                        "detector": det,
+                        "seed": int(seed),
+                        "VUS-PR": None,
+                        "note": f"score failed: {exc}",
+                        "protocol": "TSB-AD-M official (full series, Optimal_Multi HP)",
+                    }
+                rows.append(row)
+                done.add((path.name, det, int(seed)))
+                if resume_csv is not None:
+                    pd.DataFrame(rows).to_csv(resume_csv, index=False)
     return pd.DataFrame(rows)
 
 

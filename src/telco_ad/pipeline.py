@@ -443,16 +443,22 @@ def write_neural_tables(df: pd.DataFrame, stem: str = "neural") -> None:
     )
 
 
-def run_tsb_eval(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Official-protocol IForest/LOF/PCA on the TSB-AD-M Eval subset."""
-    download_tsb_m_eval_subset()
-    names = load_eval_filenames()
+def run_tsb_eval(
+    cfg: dict,
+    eval_list: Path | None = None,
+    resume_csv: Path | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Official-protocol IForest/LOF/PCA on a TSB-AD-M Eval file list."""
+    names = load_eval_filenames(eval_list)
+    from telco_ad.data.download import download_tsb_m_named
+
+    download_tsb_m_named(names)
     folder = RAW_DIR / "tsb-ad-m"
     files = [folder / n for n in names if (folder / n).exists()]
-    if len(files) < 20:
+    if not files:
         raise RuntimeError(
-            f"Need at least 20 TSB-AD-M Eval series, found {len(files)}. "
-            "Wait for data/raw/TSB-AD-M.zip to finish downloading, then re-run."
+            f"No TSB-AD-M Eval series found ({len(names)} listed). "
+            "Wait for data/raw/TSB-AD-M.zip, then re-run."
         )
     seeds = [int(s) for s in cfg.get("seeds", [0, 42, 123])]
     detectors = list(cfg.get("tsb", {}).get("eval_detectors") or ["IForest", "LOF", "PCA"])
@@ -461,6 +467,7 @@ def run_tsb_eval(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, p
         detectors=detectors,
         seeds=seeds,
         sliding_window=None,  # per-series find_length_rank(channel 0), as in Run_Detector_M.py
+        resume_csv=resume_csv,
     )
     seed_summary = summarize_seeds(raw)
     per_file, vs_pub = compare_to_published(raw)

@@ -449,10 +449,12 @@ in order of value:
    keep a loader only.
 4. A larger neural budget (closer to Zhao et al. / the full Tuning list),
    still labelled “our runs”.
-5. If extending the Eval subset, score all series except the files that
-   are impractical on the available hardware, and list those exclusions
-   (CreditCard, SWaT, PSM, and any others skipped). Do not treat “all 180”
-   as a completeness goal for its own sake.
+5. Eval list for v0.2: 173 of 180 files
+   (`configs/tsb_ad_m_eval_v02.txt`). Excluded because uncompressed size
+   ≥50 MB: CreditCard `137`, SWaT `172`, PSM `115`, CATSv2 `139`/`141`/`142`/`143`
+   (`configs/tsb_ad_m_eval_v02_excluded.txt`). Ideas from papers 1 and 5:
+   `docs/v0.2_ideas.md`. Run:
+   `telco-ad eval-tsb --eval-list configs/tsb_ad_m_eval_v02.txt --out-stem tsb_ad_m_eval_v02`.
 
 ## References
 

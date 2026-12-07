@@ -27,14 +27,17 @@ TSB-AD issue: https://github.com/thedatumorg/TSB-AD/issues/97
 
 | Item | Number |
 |------|--------|
-| Scored | **26 of 180** TSB-AD-M Eval (14 MSL, 8 SMAP, 4 TAO) |
-| Not scored | remaining **154** Eval series (among them CreditCard, SWaT, PSM >100 MB) |
+| Scored (v0.1.1) | **26 of 180** TSB-AD-M Eval (14 MSL, 8 SMAP, 4 TAO) |
+| Not scored in v0.1.1 | remaining **154** Eval series |
+| v0.2 list | **173 of 180** (`configs/tsb_ad_m_eval_v02.txt`); full 180 not a goal |
+| Excluded as too large (≥50 MB in the zip) | CreditCard `137` 148 MB; SWaT `172` 108 MB; PSM `115` 101 MB; CATSv2 `142` 92 MB, `143` 53 MB, `139` 51 MB, `141` 51 MB. List: `configs/tsb_ad_m_eval_v02_excluded.txt` |
+| TELCO | not downloaded (DataPort login + paid subscription) |
+| Compact MTAD-GAT on 173 files | not started (v0.1.1 is 26×3 only) |
 | LOF vs GitHub CSV | MAE **0.013**, Spearman **0.986** |
 | IForest TSB-AD 1.5 vs CSV, seed 0 | MAE 0.278565 |
 | PCA TSB-AD 1.5 vs CSV | MAE 0.184726 → skip-window **0.0049** |
 | IForest ≤2024 replay (sklearn 1.9.1, numpy 1.26.4) | MAE **1.35×10⁻¹⁶** on 26 scored files |
 | sklearn 1.3.2 vs 1.9.1 (1.5 path) | IForest VUS-PR identical to 1e-16 |
-| TELCO | not downloaded (DataPort login + paid subscription) |
 
 ## Compact MTAD-GAT (not a ranking)
 
