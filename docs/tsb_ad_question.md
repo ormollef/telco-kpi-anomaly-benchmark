@@ -32,7 +32,7 @@ We ran the official TSB-AD-M protocol on **26 of 180** Eval files (MSL / SMAP / 
 2. **Hyperparameters.** Constructed instances: IForest `n_estimators=25`, `max_features=0.8`, `random_state=0`; PCA `n_components=0.25`. These equal `Optimal_Multi` in TSB-AD 1.5. We do not treat the LOF match as proof of the IForest/PCA HPs.
 3. **Three IForest seeds.** Seeds `{0, 42, 123}` on the 1.5 path still give MAE 0.268.
 4. **pyod.** Runtime imports are sklearn IsolationForest and sklearn PCA.
-5. **Series files.** We have no author checksums. The replay matches the current GitHub CSV to 1e-16 on all 26 files, which is consistent with our copies matching those used to produce it. We cannot say more about the 2024 data dump or the table in the paper. Our reference is the current repo CSV, not the paper PDF.
+5. **Series files.** We have no author checksums. The replay matches the current GitHub CSV to 1e-16 on all 26 scored files, which is consistent with our copies matching those used to produce it. We cannot say more about the 2024 data dump or the table in the paper. Our reference is the current repo CSV, not the paper PDF. The remaining 154 Eval series were not replayed.
 6. **008_MSL without zscore.** 12 seeds, std 0.13, range 0.20–0.56; did not reach the published 0.875 in those 12 seeds. With zscore axis=1, seed 0 matches.
 
 </details>

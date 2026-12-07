@@ -2,30 +2,36 @@
 
 Dates, commits, and numbers for letters. Do not reconstruct these from memory.
 
-Repository: `telco-kpi-anomaly-benchmark`. No GitHub remote at the time of
-these tags. **Do not mint a DOI from `v0.1.0`.** Deposit **`v0.1.1`**.
+Authors and committers after the rewrite: Aleksei Zhizhkov
+`<64593425+ormollef@users.noreply.github.com>`. ORCID
+https://orcid.org/0009-0009-3018-2486. Tag `v0.1.0` is not published.
 
 | Date | Git | What |
 |------|-----|------|
-| 2026-11-30 | `a68a30a` | Initial pipeline |
-| 2026-11-30 | `163a68e`, tag `v0.1.0` | Freeze while IForest residual still open — superseded |
-| 2026-11-30 | tag `v0.1.1` (this round) | §4.4/§6 wording; replay consistent with GitHub CSV on 26 files |
+| 2026-11-30 | `9234784` | Initial pipeline |
+| 2026-11-30 | `9efff8a` | Freeze while IForest residual still open (unpublished; do not tag) |
+| 2026-11-30 | `fd34bfb` | Replay consistent with GitHub CSV on 26 files |
+| 2026-12-07 | tag `v0.1.1` | Wording: 26 of 180 scored; remaining 154 not scored |
 | TSB-AD | `f2bf6b3` 2024-11-06 | Optimal_Multi → n_estimators=25, max_features=0.8; IForest zscore axis=1 |
 | TSB-AD | `684d383` 2025-01-17 | Always `Window.convert` on multivariate IForest/PCA |
 
-Repo publication date: *fill in after GitHub push.*  
-TSB-AD issue/discussion URL: *fill in after opening `docs/tsb_ad_question.md`.*
+Repo URL: *not published yet.*  
+Publication date: *—*  
+Software DOI: *—*  
+TSB-AD discussion: *—*
 
 ## Protocol
 
 | Item | Number |
 |------|--------|
-| Slice | **26 of 180** TSB-AD-M Eval (14 MSL, 8 SMAP, 4 TAO) |
+| Scored | **26 of 180** TSB-AD-M Eval (14 MSL, 8 SMAP, 4 TAO) |
+| Not scored | remaining **154** Eval series (among them CreditCard, SWaT, PSM >100 MB) |
 | LOF vs GitHub CSV | MAE **0.013**, Spearman **0.986** |
 | IForest TSB-AD 1.5 vs CSV, seed 0 | MAE 0.278565 |
 | PCA TSB-AD 1.5 vs CSV | MAE 0.184726 → skip-window **0.0049** |
-| IForest ≤2024 replay (no window, zscore axis=1, sklearn 1.9.1, numpy 1.26.4) | MAE **1.35×10⁻¹⁶**, Spearman 1.0 on 26 files |
+| IForest ≤2024 replay (sklearn 1.9.1, numpy 1.26.4) | MAE **1.35×10⁻¹⁶** on 26 scored files |
 | sklearn 1.3.2 vs 1.9.1 (1.5 path) | IForest VUS-PR identical to 1e-16 |
+| TELCO | not downloaded (DataPort login + paid subscription) |
 
 ## Compact MTAD-GAT (not a ranking)
 

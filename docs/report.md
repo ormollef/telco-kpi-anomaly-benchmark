@@ -1,9 +1,7 @@
 # A Reproducible Open-Data Check of Anomaly Detectors for Telco KPI Series
 
 **telco-kpi-anomaly-benchmark v0.1.1** — technical report (not a new method).
-2026-11-30. MIT license. Deposit Zenodo from tag `v0.1.1`, not `v0.1.0`
-(the earlier tag still says the IForest gap was unclosed). This tree does
-not contain a DOI yet. TELCO belongs in v0.2.
+2026-11-30. MIT license. TELCO belongs in v0.2.
 
 ## Abstract
 
@@ -219,10 +217,10 @@ scipy 1.17.1, TSB-AD 1.5. Command:
 `scripts/replay_2024_windowing.py --iforest-zscore`.
 
 **1. Dataset files.** We have no author checksums for the series files. The
-replay below matches the current GitHub CSV to 1e-16 on all 26 files, which
-is consistent with our copies matching those used to produce it. We cannot
-say more about the 2024 data dump or the table in the paper. Hashes of our
-26 files: `eval_file_sha256.csv`.
+replay below matches the current GitHub CSV to 1e-16 on all 26 scored files,
+which is consistent with our copies matching those used to produce it. We
+cannot say more about the 2024 data dump or the table in the paper. Hashes
+of our 26 files: `eval_file_sha256.csv`.
 
 **2. Origin of the published table.** Our reference is the current TSB-AD
 repository CSV
@@ -375,11 +373,9 @@ Macro pointwise F1, Table VIII: DC-VAE 0.134, MTAD-GAT 0.052, β-MTAD-GAT
 
 ## 6. Limitations
 
-(1) The evaluation covers **26 of 180** TSB-AD-M Eval series from three
-sources (MSL, SMAP, TAO). Series are not independent (e.g., all four TAO
-series score near 1.0 for MTAD-GAT), so per-source breakdowns are more
-informative than pooled statistics. Several remaining Eval files in
-`TSB-AD-M.zip` exceed 100 MB; they were not scored here.
+(1) 26 of 180 series were scored (MSL, SMAP, TAO); the remaining 154 were
+not, including several files above 100 MB (CreditCard, SWaT, PSM) that were
+impractical to run on our hardware. TAO series are not independent.
 (2) IForest and PCA do not match the GitHub CSV under the TSB-AD 1.5 code
 path. Replaying the 2024 windowing rule is consistent with the PCA column
 (MAE 0.185 → 0.0049). Replaying that rule plus IForest `zscore(axis=1,
@@ -390,17 +386,15 @@ equivalent code paths are not ruled out. scikit-learn version (1.3.2 vs
 floating-point tolerance). The method comparison in §5.2 uses TSB-AD 1.5
 IForest, not the ≤2024 replay.
 (3) We have no author checksums for the series files. The replay matches the
-current GitHub CSV to 1e-16 on all 26 files, which is consistent with our
-copies matching those used to produce it. We cannot say more about the 2024
-data dump or the table in the paper.
+current GitHub CSV to 1e-16 on all 26 scored files, which is consistent with
+our copies matching those used to produce it. We cannot say more about the
+2024 data dump or the table in the paper.
 (4) MTAD-GAT is our own compact implementation, not the C-MTAD-GAT of the
 paper's authors; it uses one hyperparameter setting tuned on six Tuning
 series and 20 epochs, and results hold only “in our setup”.
 (5) TELCO is access-restricted (login and paid subscription), so no paper
 results were reproduced; COOPER has no official anomaly labels and was not
 used.
-(6) Mint the DOI from tag `v0.1.1`, not `v0.1.0` (`docs/release_checklist.md`).
-This tree does not contain a Zenodo DOI.
 
 ## 7. Reproducibility
 
@@ -446,17 +440,18 @@ in order of value:
 
 1. After the repo is public, file `docs/tsb_ad_question.md` as a GitHub
    discussion or issue, with a link to this repository. Do not wait for a
-   reply (v0.2). The reconstruction is: on 26 Eval files the GitHub
-   IForest/PCA columns are consistent with pre-`684d383` detectors at
-   `f2bf6b3` HPs.
+   reply. The reconstruction is: on 26 Eval files the GitHub IForest/PCA
+   columns are consistent with pre-`684d383` detectors at `f2bf6b3` HPs.
 2. Treat TSB-AD 1.5 IForest/PCA as a different detector from that CSV
    unless the authors say otherwise.
 3. TELCO remains future work unless licensed access is obtained. If it is,
    keep a loader only.
 4. A larger neural budget (closer to Zhao et al. / the full Tuning list),
-   still labelled “our runs”, still without ranking the compact 20-epoch
-   log as a method result.
-5. Extend the Eval subset toward the full `TSB-AD-M-Eva.csv` list.
+   still labelled “our runs”.
+5. If extending the Eval subset, score all series except the files that
+   are impractical on the available hardware, and list those exclusions
+   (CreditCard, SWaT, PSM, and any others skipped). Do not treat “all 180”
+   as a completeness goal for its own sake.
 
 ## References
 

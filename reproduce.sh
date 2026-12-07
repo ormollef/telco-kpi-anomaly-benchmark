@@ -24,4 +24,3 @@ echo "Using $($PYTHON -c 'import sys; print(sys.executable, sys.version.split()[
 "$PYTHON" -m pytest "$ROOT/tests" -q
 "$PYTHON" -m telco_ad.cli reproduce
 echo "Done. Tables are in results/. TELCO status is in results/telco_status.json"
-echo "Mint the Zenodo DOI from tag v0.1.1, not v0.1.0. Tables are in results/."

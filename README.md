@@ -27,8 +27,8 @@ The headline claim of the repo — reproducing C-MTAD-GAT on **TELCO** — is
 closed`; we do not pay for a DataPort subscription. TELCO is future work.
 See [TELCO access](#telco-access-future-work-not-paid).
 
-Mint the Zenodo DOI from tag **`v0.1.1`**, not `v0.1.0`. This tree does not
-contain a DOI yet. Do not wait for TSB-AD authors or TELCO access.
+Version **v0.1.1**. How to publish: `docs/release_checklist.md`. Do not wait
+for TSB-AD authors or TELCO access.
 
 > Official C-MTAD-GAT code was not found (paper page, GitHub, Hugging Face,
 > 2026-11-29). The neural model here is **our PyTorch reimplementation** of
@@ -85,9 +85,10 @@ Scores are min-max scaled to `[0, 1]`. Metrics come from
 `slidingWindow = find_length_rank(channel 0)` — the rule in
 `benchmark_exp/Run_Detector_M.py`, not a global window of 100.
 
-The 26 series are the moderate-size MSL, SMAP and TAO files listed in
-`configs/tsb_ad_m_eval_subset.txt` (from `TSB-AD-M-Eva.csv`). Huge Eval files
-(SWaT, PSM, OPP, most SMD) are skipped on purpose so a laptop can finish.
+The 26 series are the MSL, SMAP and TAO files listed in
+`configs/tsb_ad_m_eval_subset.txt` (from `TSB-AD-M-Eva.csv`). The remaining
+154 Eval series were not scored, including several files above 100 MB
+(CreditCard, SWaT, PSM) that were impractical on our hardware.
 
 Compare subset means to the **same 26 files** in the published table, not to
 the 180-file leaderboard averages (PCA 0.31 / IForest 0.20 / LOF 0.14).
@@ -198,14 +199,16 @@ src/telco_ad/
   data/                              TELCO / TSB-AD / COOPER loaders
 results/reference/                   published VUS-PR table (IForest/LOF/PCA)
 results/sklearn_snapshot/            IForest/PCA under sklearn 1.3.2
-docs/report.md                       English technical report (v0.1)
+docs/report.md                       English technical report (v0.1.1)
 docs/licenses.md                     dataset licences and TELCO access
 docs/achievements.md                 dates, commits, frozen numbers
 docs/tsb_ad_question.md              draft question for TSB-AD authors
+docs/release_checklist.md            publish order (push v0.1.1 only)
+docs/zenodo.md                       enable GitHub on Zenodo before Release
 CITATION.cff
 LICENSE                              MIT
 environment.yml                      conda recipe
-requirements.lock.txt                exact freeze at v0.1.0
+requirements.lock.txt                exact freeze at v0.1.1
 reproduce.sh                         one command
 scripts/sklearn_snapshot_eval.py     sklearn 1.3.2 IForest/PCA rerun
 scripts/replay_2024_windowing.py     2024 multivariate Window.convert replay

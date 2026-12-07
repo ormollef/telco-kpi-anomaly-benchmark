@@ -1,25 +1,41 @@
-# Before a public v0.1.1 release
+# Public release (v0.1.1)
 
-Do not mint a DOI from tag `v0.1.0`: that snapshot still says the IForest
-gap was unclosed. Do not move `v0.1.0`. Deposit **`v0.1.1`**.
+Authorship is rewritten: **Aleksei Zhizhkov**
+`<64593425+ormollef@users.noreply.github.com>`, ORCID
+`https://orcid.org/0009-0009-3018-2486`. Local paths are stripped from git
+history. Tag **`v0.1.0` is not in this checkout** and must not be created
+or pushed.
 
-This checkout has no GitHub remote and no Zenodo token.
+Push **`master` and tag `v0.1.1` only**. Make the GitHub Release from that
+tag. Do not `git push --mirror` (leftover local objects must stay local).
 
-1. **Commit author.** Existing commits use a local hostname email.
-   Before the first public push, set GitHub noreply for *new* commits
-   (`git config` locally if you want). Rewriting `a68a30a` / `163a68e`
-   rewrites published history once a remote exists — do not do that after
-   push. If you must fix author before the first push, use `git filter-repo`
-   yourself; this checklist does not rewrite history.
-2. **Public repository.** Create a public GitHub repo, push `master` and
-   tags `v0.1.0` (historical) and `v0.1.1` (DOI).
-3. **Zenodo.** Log in with GitHub, enable this repository, then create a
-   GitHub Release from **`v0.1.1`**. The DOI is minted automatically.
-4. **DOI in files.** After Zenodo returns a DOI, add it to `README.md` and
-   `CITATION.cff` in a **new** commit. Leave tags where they are.
-5. **Privacy.** Confirm no work paths or CSVs under `data/raw/`. Result
-   tables must not contain absolute home paths.
-6. **Author name.** In `CITATION.cff` use the same English spelling as
-   GitHub and ORCID, plus ORCID if you have one.
-7. **TSB-AD question.** Open `docs/tsb_ad_question.md` as a discussion or
-   issue **after** the repo URL exists. Do not wait for a reply; that is v0.2.
+## 1. GitHub, then Zenodo, then Release
+
+1. Create a **public** GitHub repository named `telco-kpi-anomaly-benchmark`
+   under `ormollef`. No README/license from the GitHub wizard (they are
+   already in this tree).
+2. Push the branch and the tag:
+
+   ```bash
+   git remote add origin git@github.com:ormollef/telco-kpi-anomaly-benchmark.git
+   git push -u origin master
+   git push origin v0.1.1
+   ```
+
+3. Log in to Zenodo **with GitHub**. Zenodo → GitHub: enable **this**
+   repository **before** creating a Release. If the Release comes first,
+   no DOI is minted.
+4. Create a GitHub Release from **`v0.1.1`**. Check the Zenodo record
+   (author Aleksei Zhizhkov, MIT license, description).
+5. **Next commit:** put the DOI in `README.md` and `CITATION.cff`. Do not
+   move the tag. Do not put a software DOI in `docs/report.md` until that
+   commit exists.
+6. Put the repo URL in `docs/tsb_ad_question.md` and open a TSB-AD
+   discussion. Keep it a question. Support the wording in `docs/report.md`
+   §4.4. Do not add anything that was not checked. Do not wait for a
+   reply (v0.2).
+
+## 2. After the DOI exists
+
+Fill `docs/achievements.md`: publication date, repo URL, DOI, discussion
+URL. Not scored: 154 of 180 Eval series (full 180 not run); TELCO closed.
