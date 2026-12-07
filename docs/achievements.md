@@ -15,9 +15,12 @@ https://orcid.org/0009-0009-3018-2486. Tag `v0.1.0` is not published.
 | TSB-AD | `f2bf6b3` 2024-11-06 | Optimal_Multi → n_estimators=25, max_features=0.8; IForest zscore axis=1 |
 | TSB-AD | `684d383` 2025-01-17 | Always `Window.convert` on multivariate IForest/PCA |
 
-Repo URL: *not published yet.*  
-Publication date: *—*  
-Software DOI: *—*  
+Repo URL: https://github.com/ormollef/telco-kpi-anomaly-benchmark  
+Publication date: 2026-12-07  
+Software DOI: [10.5281/zenodo.24918581](https://doi.org/10.5281/zenodo.24918581)  
+Concept DOI: [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580)  
+GitHub Release: https://github.com/ormollef/telco-kpi-anomaly-benchmark/releases/tag/v0.1.1  
+Zenodo: https://zenodo.org/records/24918581  
 TSB-AD discussion: *—*
 
 ## Protocol

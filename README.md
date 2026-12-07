@@ -27,8 +27,10 @@ The headline claim of the repo — reproducing C-MTAD-GAT on **TELCO** — is
 closed`; we do not pay for a DataPort subscription. TELCO is future work.
 See [TELCO access](#telco-access-future-work-not-paid).
 
-Version **v0.1.1**. How to publish: `docs/release_checklist.md`. Do not wait
-for TSB-AD authors or TELCO access.
+Version **v0.1.1**. Software DOI:
+[10.5281/zenodo.24918581](https://doi.org/10.5281/zenodo.24918581)
+(all versions: [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580)).
+Repository: https://github.com/ormollef/telco-kpi-anomaly-benchmark
 
 > Official C-MTAD-GAT code was not found (paper page, GitHub, Hugging Face,
 > 2026-11-29). The neural model here is **our PyTorch reimplementation** of
@@ -218,9 +220,18 @@ scripts/mtad_gat_eval.py             Tuning then 26 Eval × 3 seeds
 
 ## Citation
 
-Cite the original works, not this wrapper. See `CITATION.cff`.
+Cite the original works for methods and datasets. Cite this repository for
+the reproduction pipeline. See `CITATION.cff`.
 
 ```bibtex
+@software{zhizhkov2026telcoad,
+  author = {Zhizhkov, Aleksei},
+  title = {telco-kpi-anomaly-benchmark},
+  year = {2026},
+  version = {0.1.1},
+  doi = {10.5281/zenodo.24918581},
+  url = {https://github.com/ormollef/telco-kpi-anomaly-benchmark}
+}
 @inproceedings{liu2024elephant,
   title={The Elephant in the Room: Towards A Reliable Time-Series Anomaly Detection Benchmark},
   author={Liu, Qinghua and Paparrizos, John},

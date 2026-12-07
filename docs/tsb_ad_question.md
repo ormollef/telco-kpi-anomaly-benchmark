@@ -1,15 +1,16 @@
 # Question for TSB-AD (not a bug report)
 
 Paste into a GitHub discussion or issue on
-[thedatumorg/TSB-AD](https://github.com/thedatumorg/TSB-AD) **after** this
-repository is public, and add the repo URL. Tone: question, not “you have a
-bug”.
+[thedatumorg/TSB-AD](https://github.com/thedatumorg/TSB-AD). Tone: question,
+not “you have a bug”. Repository:
+https://github.com/ormollef/telco-kpi-anomaly-benchmark
+Software DOI: https://doi.org/10.5281/zenodo.24918581
 
 ---
 
 **Title:** How were the multivariate IForest and PCA columns in `multi_mergedTable_VUS-PR.csv` produced?
 
-We ran the official TSB-AD-M protocol on **26 of 180** Eval files (MSL / SMAP / TAO). We are not claiming an error in the benchmark.
+We ran the official TSB-AD-M protocol on **26 of 180** Eval files (MSL / SMAP / TAO). We are not claiming an error in the benchmark. Reproduction: https://github.com/ormollef/telco-kpi-anomaly-benchmark (`v0.1.1`, DOI 10.5281/zenodo.24918581).
 
 **What matched under TSB-AD 1.5.** LOF matches the current GitHub CSV on these 26 files (MAE 0.013, Spearman 0.986): `Optimal_Multi` as in package 1.5, full-series scores, `get_metrics` with `find_length_rank` on channel 0.
 

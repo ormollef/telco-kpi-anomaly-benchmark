@@ -1,7 +1,8 @@
 # A Reproducible Open-Data Check of Anomaly Detectors for Telco KPI Series
 
 **telco-kpi-anomaly-benchmark v0.1.1** — technical report (not a new method).
-2026-11-30. MIT license. TELCO belongs in v0.2.
+2026-12-07. MIT license. Software DOI: 10.5281/zenodo.24918581.
+TELCO belongs in v0.2.
 
 ## Abstract
 
