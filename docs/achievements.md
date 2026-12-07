@@ -10,7 +10,7 @@ https://orcid.org/0009-0009-3018-2486. Tag `v0.1.0` is not published.
 |------|-----|------|
 | 2026-11-30 | `9234784` | Initial pipeline |
 | 2026-11-30 | `9efff8a` | Freeze while IForest residual still open (unpublished; do not tag) |
-| 2026-11-30 | `fd34bfb` | Replay consistent with GitHub CSV on 26 files |
+| 2026-11-30 | `cd89738` | Replay consistent with GitHub CSV on 26 files |
 | 2026-12-07 | tag `v0.1.1` | Wording: 26 of 180 scored; remaining 154 not scored |
 | TSB-AD | `f2bf6b3` 2024-11-06 | Optimal_Multi → n_estimators=25, max_features=0.8; IForest zscore axis=1 |
 | TSB-AD | `684d383` 2025-01-17 | Always `Window.convert` on multivariate IForest/PCA |
