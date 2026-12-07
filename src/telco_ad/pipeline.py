@@ -335,25 +335,42 @@ def run_neural(
     eval_all: bool = False,
     resume: bool = True,
     out_csv: Path | None = None,
+    eval_list: Path | None = None,
 ) -> pd.DataFrame:
     """Train compact MTAD-GAT. Default: the two smoke-test series in config.
 
-    `eval_all=True` trains on the 26-file Eval subset. Hyperparameters must come
-    from Tuning (`run_neural_tune`), not from peeking at Eval VUS-PR.
-    Train-loss is stored in the CSV and is not a comparison metric.
+    `eval_all=True` trains on the 26-file Eval subset. `eval_list` is a named
+    Eval file list (v0.2: 173 files). Hyperparameters must come from Tuning
+    (`run_neural_tune`), not from peeking at Eval VUS-PR. Train-loss is stored
+    in the CSV and is not a comparison metric. Does not overwrite v0.1.1
+    `neural_eval.csv` when `out_csv` is set.
     """
-    if eval_all:
+    from telco_ad.data.download import download_tsb_m_named
+
+    try:
+        import torch
+
+        torch.set_num_threads(1)
+    except Exception:
+        pass
+
+    use_eval = bool(eval_all or eval_list is not None)
+    if use_eval:
         cfg = _apply_tuned_hparams(cfg)
-        download_tsb_m_eval_subset()
-        candidates = _tsb_m_bundles(load_eval_filenames())
+        names = load_eval_filenames(eval_list)
+        download_tsb_m_named(names)
         split = "eval"
         out_csv = out_csv or (RESULTS_DIR / "neural_eval.csv")
+        folder = RAW_DIR / "tsb-ad-m"
+        if not any((folder / n).exists() for n in names):
+            raise RuntimeError("No TSB-AD-M Eval series found. Download TSB-AD-M.zip, then re-run.")
     else:
+        names = None
         candidates = _neural_candidates(cfg)
         split = "smoke"
         out_csv = out_csv or (RESULTS_DIR / "neural.csv")
-    if not candidates:
-        raise RuntimeError("No multivariate series for MTAD-GAT. Download the TSB-AD-M eval subset first.")
+        if not candidates:
+            raise RuntimeError("No multivariate series for MTAD-GAT. Download the TSB-AD-M eval subset first.")
     seeds = [int(s) for s in cfg.get("seeds", [cfg["seed"]])]
     done = _done_neural_keys(out_csv) if resume else set()
     rows: list[dict[str, Any]] = []
@@ -361,18 +378,57 @@ def run_neural(
         rows = pd.read_csv(out_csv).to_dict("records")
     from tqdm import tqdm
 
-    for bundle in tqdm(candidates, desc=f"MTAD-GAT {split}"):
+    iterable = names if names is not None else [b.name for b in candidates]
+    name_to_bundle = {} if names is not None else {b.name: b for b in candidates}
+
+    for label in tqdm(iterable, desc=f"MTAD-GAT {split}"):
+        try:
+            if names is not None:
+                path = folder / label
+                bundle = load_tsb_file(path)
+            else:
+                bundle = name_to_bundle[label]
+        except Exception as exc:  # noqa: BLE001 — keep the rest of a long eval
+            row = {
+                "file": label,
+                "dataset": Path(label).stem,
+                "detector": "MTAD-GAT (our reimplementation, compact)",
+                "seed": -1,
+                "VUS-PR": None,
+                "notes": f"load failed: {exc}",
+                "split": split,
+                "protocol": "TSB-AD-M official (full series) + compact training budget",
+            }
+            rows.append(row)
+            _append_neural_row(out_csv, row)
+            continue
         mcfg = _mtad_cfg_for_bundle(cfg, bundle)
         key_hp = (int(mcfg.get("window", 0)), int(mcfg.get("gru_hidden", 0)), int(mcfg.get("epochs", 0)))
         for seed in seeds:
             key = (bundle.name, int(seed), *key_hp)
             if key in done:
                 continue
-            row = _train_score_neural(bundle, cfg, seed, save_model=not eval_all, verbose=False)
-            row["split"] = split
+            try:
+                row = _train_score_neural(bundle, cfg, seed, save_model=not use_eval, verbose=False)
+                row["split"] = split
+            except Exception as exc:  # noqa: BLE001
+                row = {
+                    "file": f"{bundle.name}.csv" if not bundle.name.endswith(".csv") else bundle.name,
+                    "dataset": bundle.name,
+                    "detector": "MTAD-GAT (our reimplementation, compact)",
+                    "seed": int(seed),
+                    "window": key_hp[0],
+                    "gru_hidden": key_hp[1],
+                    "epochs": key_hp[2],
+                    "VUS-PR": None,
+                    "notes": f"score failed: {exc}",
+                    "split": split,
+                    "protocol": "TSB-AD-M official (full series) + compact training budget",
+                }
             rows.append(row)
             _append_neural_row(out_csv, row)
             done.add(key)
+        del bundle
     return pd.DataFrame(rows)
 
 

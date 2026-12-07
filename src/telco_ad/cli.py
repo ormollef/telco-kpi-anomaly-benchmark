@@ -67,6 +67,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="26 Eval files × config seeds. Hyperparameters must come from neural-tune, not Eval.",
     )
+    p_nn.add_argument(
+        "--eval-list",
+        type=str,
+        default=None,
+        help="Eval filename list (v0.2: configs/tsb_ad_m_eval_v02.txt). Implies Eval split.",
+    )
+    p_nn.add_argument(
+        "--out-stem",
+        type=str,
+        default=None,
+        help="results/<stem>.csv (default: neural_eval if Eval, else neural). "
+        "Does not overwrite v0.1.1 tables when set.",
+    )
     sub.add_parser(
         "neural-tune",
         parents=[common],
@@ -121,9 +134,14 @@ def main(argv: list[str] | None = None) -> int:
         print("Apply these hyperparameters in configs/default.yaml before neural --eval-all.")
         return 0
     if args.cmd == "neural":
-        df = run_neural(cfg, eval_all=bool(getattr(args, "eval_all", False)))
-        stem = "neural_eval" if getattr(args, "eval_all", False) else "neural"
-        df.to_csv(RESULTS_DIR / f"{stem}.csv", index=False)
+        eval_list = Path(args.eval_list) if getattr(args, "eval_list", None) else None
+        eval_all = bool(getattr(args, "eval_all", False) or eval_list)
+        stem = getattr(args, "out_stem", None)
+        if not stem:
+            stem = "neural_eval" if eval_all else "neural"
+        out_csv = RESULTS_DIR / f"{stem}.csv"
+        df = run_neural(cfg, eval_all=eval_all, eval_list=eval_list, out_csv=out_csv)
+        df.to_csv(out_csv, index=False)
         write_neural_tables(df, stem=stem)
         print(df.to_string(index=False))
         print()
