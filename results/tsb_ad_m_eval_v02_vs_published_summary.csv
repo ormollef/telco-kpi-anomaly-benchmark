@@ -1,0 +1,4 @@
+detector,n_series,mean_ours,mean_published,mae,rmse,spearman,pipeline_ok,note
+IForest,173,0.25889901749468364,0.20541436221473142,0.12610033637005352,0.22064103189762782,0.7556851305195401,False,Protocol matches on LOF. TSB-AD 1.5 IForest/PCA disagree with the GitHub CSV. Pre-684d383 replay (no multivariate window; IForest zscore axis=1) is consistent with both on 26/180 files. See docs/report.md §4.4.
+LOF,173,0.14124968178678038,0.14183198798859548,0.005205900002616816,0.030055589598115922,0.9886604521679468,True,Close to published TSB-AD-M VUS-PR on this subset.
+PCA,173,0.43065428668658456,0.3135700413211172,0.15916029410265553,0.25385390748843256,0.8429500440995296,False,Protocol matches on LOF. TSB-AD 1.5 IForest/PCA disagree with the GitHub CSV. Pre-684d383 replay (no multivariate window; IForest zscore axis=1) is consistent with both on 26/180 files. See docs/report.md §4.4.

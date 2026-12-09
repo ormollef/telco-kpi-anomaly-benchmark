@@ -17,6 +17,11 @@ CSV files in this folder are the deliverable tables.
 `paper_reported_telco.csv` and the published TSB-AD reference are committed.
 The rest appear after `./reproduce.sh`.
 
+v0.2 log (not a tagged release): `tsb_ad_m_eval_v02.csv` and
+`neural_eval_v02.csv` are 173 of 180 Eval files. LOF vs GitHub CSV MAE
+**0.0052** / Spearman **0.989**. Holm: `our_runs_v02_wilcoxon.csv`.
+Summary: `our_runs_v02_summary.md`.
+
 v0.1.1: LOF MAE 0.013 / Spearman 0.986 on 26 of 180 Eval files. sklearn
 1.3.2 is ruled out for the TSB-AD 1.5 IForest gap. Pre-`684d383` IForest
 (no window, zscore axis=1; sklearn 1.9.1, numpy 1.26.4) is consistent with

@@ -372,11 +372,30 @@ DC-VAE 0.663, MTAD-GAT 0.430, β-MTAD-GAT 0.647, C-MTAD-GAT 0.690. Copied
 Macro pointwise F1, Table VIII: DC-VAE 0.134, MTAD-GAT 0.052, β-MTAD-GAT
 0.120, C-MTAD-GAT 0.160. Our column is empty (`ours_available=False`).
 
+### 5.4 v0.2 log: 173 of 180 Eval files (not a tagged release)
+
+The v0.1.1 subset is unchanged. A later run scored **173 of 180** Eval
+files (`configs/tsb_ad_m_eval_v02.txt`; seven series ≥50 MB excluded).
+IForest/LOF/PCA finished 2026-12-09 01:06; compact MTAD-GAT (same Tuning
+HPs, 20 epochs, seeds `{0,42,123}`) finished 2026-12-09 12:13. Tables:
+`results/tsb_ad_m_eval_v02.csv`, `results/neural_eval_v02.csv`,
+`results/our_runs_v02_summary.md`.
+
+Vs the GitHub CSV on these 173 files (IForest seed 0): LOF MAE **0.0052**,
+Spearman **0.989**. IForest MAE 0.126, PCA MAE 0.159 — still a fail under
+TSB-AD 1.5, same qualitative gap as §4.4.
+
+Our-run means (IForest = mean over three seeds): IForest 0.257, LOF 0.141,
+PCA 0.431, compact MTAD-GAT 0.350 (median 0.175). Per-series highest:
+PCA 80, MTAD-GAT 58, IForest 29, LOF 6. Holm on the three MTAD-GAT pairs
+(n=173): vs IForest p=2.4×10⁻³; vs LOF p=6.5×10⁻²¹; vs PCA p=2.2×10⁻³.
+That is still **our runs**, not a ranking and not C-MTAD-GAT.
+
 ## 6. Limitations
 
-(1) 26 of 180 series were scored (MSL, SMAP, TAO); the remaining 154 were
-not, including several files above 100 MB (CreditCard, SWaT, PSM) that were
-impractical to run on our hardware. TAO series are not independent.
+(1) The tagged v0.1.1 slice is 26 of 180 series (MSL, SMAP, TAO). A later
+v0.2 log scored 173 of 180; seven files ≥50 MB (CreditCard, SWaT `172`,
+PSM, three CATSv2) remain unscored. TAO series are not independent.
 (2) IForest and PCA do not match the GitHub CSV under the TSB-AD 1.5 code
 path. Replaying the 2024 windowing rule is consistent with the PCA column
 (MAE 0.185 → 0.0049). Replaying that rule plus IForest `zscore(axis=1,
@@ -449,12 +468,10 @@ in order of value:
    keep a loader only.
 4. A larger neural budget (closer to Zhao et al. / the full Tuning list),
    still labelled “our runs”.
-5. Eval list for v0.2: 173 of 180 files
-   (`configs/tsb_ad_m_eval_v02.txt`). Excluded because uncompressed size
-   ≥50 MB: CreditCard `137`, SWaT `172`, PSM `115`, CATSv2 `139`/`141`/`142`/`143`
-   (`configs/tsb_ad_m_eval_v02_excluded.txt`). Ideas from papers 1 and 5:
-   `docs/v0.2_ideas.md`. Run:
-   `telco-ad eval-tsb --eval-list configs/tsb_ad_m_eval_v02.txt --out-stem tsb_ad_m_eval_v02`.
+5. **Done as a log, not a tagged release:** 173 of 180 Eval files scored
+   (`configs/tsb_ad_m_eval_v02.txt`). Numbers in §5.4 and
+   `results/our_runs_v02_summary.md`. Seven exclusions ≥50 MB unchanged.
+   Full Tuning grid, TELCO, and a v0.2 GitHub Release are still open.
 
 ## References
 

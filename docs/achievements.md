@@ -32,7 +32,9 @@ TSB-AD issue: https://github.com/thedatumorg/TSB-AD/issues/97
 | v0.2 list | **173 of 180** (`configs/tsb_ad_m_eval_v02.txt`); full 180 not a goal |
 | Excluded as too large (≥50 MB in the zip) | CreditCard `137` 148 MB; SWaT `172` 108 MB; PSM `115` 101 MB; CATSv2 `142` 92 MB, `143` 53 MB, `139` 51 MB, `141` 51 MB. List: `configs/tsb_ad_m_eval_v02_excluded.txt` |
 | TELCO | not downloaded (DataPort login + paid subscription) |
-| Compact MTAD-GAT on 173 files | not started (v0.1.1 is 26×3 only) |
+| Compact MTAD-GAT on 173 files | **done** 2026-12-09 (173×3, 20 epochs; `results/neural_eval_v02.csv`) |
+| v0.2 IForest/LOF/PCA | **173/173** 2026-12-09 01:06; LOF vs CSV MAE **0.0052**, Spearman **0.989** |
+| v0.2 our-run means (seed-mean IForest) | IForest 0.257, LOF 0.141, PCA 0.431, MTAD-GAT 0.350 (median 0.175) |
 | LOF vs GitHub CSV | MAE **0.013**, Spearman **0.986** |
 | IForest TSB-AD 1.5 vs CSV, seed 0 | MAE 0.278565 |
 | PCA TSB-AD 1.5 vs CSV | MAE 0.184726 → skip-window **0.0049** |

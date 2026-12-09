@@ -41,9 +41,9 @@ def pairwise_wilcoxon_holm(
     cols = list(detectors) if detectors is not None else [c for c in wide.columns]
     pairs = list(combinations(cols, 2))
     holm_set = (
-        {(a, b) for a, b in holm_pairs}
+        {frozenset(p) for p in holm_pairs}
         if holm_pairs is not None
-        else set(pairs)
+        else {frozenset(p) for p in pairs}
     )
     if family_label is None:
         family_label = "{" + ",".join(cols) + "}"
@@ -57,7 +57,7 @@ def pairwise_wilcoxon_holm(
         else:
             res = wilcoxon(diff, alternative="two-sided", zero_method="wilcox")
             stat, p = float(res.statistic), float(res.pvalue)
-        in_family = (a, b) in holm_set
+        in_family = frozenset((a, b)) in holm_set
         rows.append(
             {
                 "a": a,

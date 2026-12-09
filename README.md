@@ -138,6 +138,13 @@ Train-loss is in the CSV only. Tables: `results/neural_eval.csv`,
 `results/our_runs_per_series.csv`. Re-run: `telco-ad neural-tune` then
 `telco-ad neural --eval-all`.
 
+A later **v0.2 log** (not a tagged release) scored **173 of 180** Eval
+files, still TSB-AD 1.5 IForest and the same compact MTAD-GAT HPs. LOF vs
+the GitHub CSV: MAE **0.0052**, Spearman **0.989**. Compact MTAD-GAT mean
+0.350, **median 0.175**. Our-run Holm (n=173): vs IForest p=2.4×10⁻³; vs
+LOF p=6.5×10⁻²¹; vs PCA p=2.2×10⁻³. That is not a ranking. Tables:
+`results/our_runs_v02_summary.md`.
+
 ## TELCO access (future work; not paid)
 
 | | |
