@@ -5,7 +5,12 @@ Not a method ranking. Compact MTAD-GAT uses Tuning HPs (window 64, GRU 64,
 `Window.convert`), mean over seeds `{0,42,123}`. Seven series ≥50 MB were
 skipped (`configs/tsb_ad_m_eval_v02_excluded.txt`). TELCO was not run.
 
-## vs GitHub VUS-PR CSV (IForest seed 0)
+## Coverage by source
+
+173/180 is not a uniform subsample. CreditCard and PSM are missing entirely;
+CATSv2 keeps 1 of 5. Table: `results/eval_v02_coverage_by_source.md`.
+
+## vs GitHub VUS-PR CSV (IForest seed 0, TSB-AD 1.5 path)
 
 | Detector | n | Mean ours | Mean published | MAE | Spearman | Check |
 |----------|---|-----------|----------------|-----|----------|--------|
@@ -14,10 +19,12 @@ skipped (`configs/tsb_ad_m_eval_v02_excluded.txt`). TELCO was not run.
 | PCA | 173 | 0.431 | 0.314 | 0.159 | 0.843 | fail under TSB-AD 1.5 |
 
 Same pattern as v0.1.1 on 26 files: LOF matches the CSV; IForest/PCA on the
-1.5 path do not. Reconstruction of the CSV remains the pre-`684d383` replay
-on the 26-file slice.
+1.5 path do not. Replay vs CSV: see `results/replay_2024_v02_vs_published.md`.
 
-## Our-run VUS-PR (173 files)
+## Our-run VUS-PR — overall mean is secondary
+
+Per-source mean and median: `results/our_runs_v02_by_source.md`.
+Exathlon (n=25, PCA mean ~0.97) pulls the unweighted PCA mean.
 
 | | Mean | Median | Q25 | Q75 |
 |--|------|--------|-----|-----|
@@ -27,20 +34,18 @@ on the 26-file slice.
 | MTAD-GAT (compact) | 0.350 | 0.175 | 0.038 | 0.547 |
 
 Per-series highest our-run score: PCA 80, MTAD-GAT 58, IForest 29, LOF 6.
-Exathlon is easy for PCA (~0.97) and pulls that mean.
 
-## Wilcoxon, Holm on the three MTAD-GAT pairs
+## Pairwise tests (six Wilcoxon tests, two Holm families of three)
 
-`results/our_runs_v02_wilcoxon.csv`. n=173.
+Family 1: `{IForest, LOF, PCA}`. Family 2: MTAD-GAT vs each of those three.
+Total Wilcoxon comparisons: **6**. Friedman–Nemenyi on four
+detectors is extra (`results/our_runs_v02_friedman.md`).
 
-| Pair | median(MTAD−b) | p (raw) | p (Holm) | MTAD wins | b wins |
-|------|----------------|---------|----------|-----------|--------|
-| vs IForest (1.5) | +0.006 | 2.4×10⁻³ | **2.4×10⁻³** | 104 | 69 |
-| vs LOF | +0.070 | 2.2×10⁻²¹ | **6.5×10⁻²¹** | 145 | 28 |
-| vs PCA (1.5) | −0.003 | 1.1×10⁻³ | **2.2×10⁻³** | 82 | 91 |
+n=173 series are not independent (15 sources). Wilcoxon and series-level
+Friedman treat them as independent and overstate significance. Source-level
+Friedman uses 15 family means. Effect size is the paired median and
+Hodges–Lehmann of a−b; a p of 10⁻³ with median difference 0.006 is a small
+stable shift, not a method ranking.
 
-Holm family is those three pairs only. Classical IForest/LOF/PCA pairs are
-in `results/tsb_ad_m_eval_v02_wilcoxon.csv` (all three Holm-significant:
-PCA > IForest > LOF in pairwise wins). This is still **our setup**: one HP
-set, 20 epochs, 173/180 files, TSB-AD 1.5 IForest, not the GitHub IForest
-column.
+Compact MTAD-GAT vs TSB-AD 1.5 IForest/PCA still uses one HP set from a
+small Tuning subset and 20 epochs.

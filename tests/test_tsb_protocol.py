@@ -9,6 +9,7 @@ from telco_ad.eval.tsb_protocol import (
     load_tuning_filenames,
     summarize_distribution,
     summarize_seeds,
+    tsb_dataset_family,
 )
 from telco_ad.data.download import telco_status
 
@@ -102,3 +103,10 @@ def test_published_reference_table_exists():
     df = pd.read_csv(path)
     assert {"file", "IForest", "LOF", "PCA"} <= set(df.columns)
     assert len(df) >= 100
+
+
+def test_tsb_dataset_family_from_filename():
+    assert tsb_dataset_family("001_Genesis_id_1_Sensor_tr_4055_1st_15538.csv") == "Genesis"
+    assert tsb_dataset_family("137_CreditCard_id_1_Finance_tr_500_1st_541.csv") == "CreditCard"
+    assert tsb_dataset_family("139_CATSv2_id_2_Sensor_tr_5592_1st_5692.csv") == "CATSv2"
+    assert tsb_dataset_family("not-a-tsb-name.csv") == "unknown"

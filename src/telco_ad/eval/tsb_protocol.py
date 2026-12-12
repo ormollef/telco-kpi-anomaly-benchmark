@@ -19,6 +19,7 @@ possible. Seed 0 is the number that should be compared to the published table.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -27,6 +28,9 @@ import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
 
 from telco_ad.paths import CONFIG_DIR, RESULTS_DIR
+
+# TSB-AD-M Eval filenames: "{index}_{Dataset}_id_...csv"
+_TSB_FAMILY_RE = re.compile(r"^\d+_([^_]+)_")
 
 # TSB_AD.HP_list.Optimal_Multi_algo_HP_dict (package 1.5)
 MULTI_HP = {
@@ -56,6 +60,13 @@ def load_named_list(path: Path) -> list[str]:
 
 def load_eval_filenames(path: Path | None = None) -> list[str]:
     return load_named_list(path or EVAL_LIST)
+
+
+def tsb_dataset_family(filename: str) -> str:
+    """Dataset family encoded in a TSB-AD-M Eval filename (MSL, SMAP, Exathlon, …)."""
+    stem = Path(str(filename)).name
+    match = _TSB_FAMILY_RE.match(stem)
+    return match.group(1) if match else "unknown"
 
 
 def load_tuning_filenames(path: Path | None = None) -> list[str]:
@@ -214,9 +225,10 @@ def compare_to_published(
             elif det in {"IForest", "PCA"}:
                 note = (
                     "Protocol matches on LOF. TSB-AD 1.5 IForest/PCA disagree "
-                    "with the GitHub CSV. Pre-684d383 replay (no multivariate "
-                    "window; IForest zscore axis=1) is consistent with both "
-                    "on 26/180 files. See docs/report.md §4.4."
+                    "with the GitHub CSV. That CSV is the f2bf6b3 detectors "
+                    "(confirmed on TSB-AD#97 / PR #100). Pre-684d383 replay "
+                    "on 173 files: IForest MAE 1.39e-16; skip-window PCA MAE "
+                    "0.0041. See docs/report.md §4.4."
                 )
             else:
                 note = "MAE above 0.08 — inspect protocol (HP, full-series eval, window)."

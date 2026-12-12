@@ -36,3 +36,24 @@ We ran the official TSB-AD-M protocol on **26 of 180** Eval files (MSL / SMAP / 
 6. **008_MSL without zscore.** 12 seeds, std 0.13, range 0.20–0.56; did not reach the published 0.875 in those 12 seeds. With zscore axis=1, seed 0 matches.
 
 </details>
+
+---
+
+## Reply (2026-12-10) and 173-file replay
+
+[zibranxo](https://github.com/thedatumorg/TSB-AD/issues/97) confirmed the
+CSV is the `f2bf6b3` detectors (`35ba9c3` / `82484f0`). Documentation:
+[PR #100](https://github.com/thedatumorg/TSB-AD/pull/100). `684d383`+`6342f12`
+(package 1.5) and `9179dee` (PR #79, `main`) changed the code without
+regenerating the table. Follow-up text to paste: `docs/tsb_ad_issue97_followup.md`.
+
+Replay on 173 Eval files (finished 2026-12-12):
+
+| Detector | n | MAE vs CSV | Spearman |
+|----------|---|------------|----------|
+| IForest (no window, zscore axis=1) | 173 | **1.39×10⁻¹⁶** | 1.000 |
+| PCA (skip-window, 1.5 detector) | 173 | 0.0041 | 0.997 |
+
+On `057_SMD` the f2bf6b3-path numbers match the maintainer check to 16
+decimals. PCA leftover vs CSV is `StandardScaler` vs 1.5 `zscore`, not a
+second windowing gap.

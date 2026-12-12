@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from itertools import combinations
 
+import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
+from scipy.stats import friedmanchisquare, studentized_range, wilcoxon
 
 
 def holm_adjust(pvalues: list[float]) -> list[float]:
@@ -64,6 +65,7 @@ def pairwise_wilcoxon_holm(
                 "b": b,
                 "n": n,
                 "median_a-b": float(diff.median()) if n else float("nan"),
+                "hodges_lehmann_a-b": hodges_lehmann_paired(diff.to_numpy()) if n else float("nan"),
                 "mean_a-b": float(diff.mean()) if n else float("nan"),
                 "wilcoxon_stat": stat,
                 "p": p,
@@ -91,3 +93,74 @@ def pairwise_wilcoxon_holm(
             r["reject_holm_0.05"] = False
         del r["p_raw"]
     return pd.DataFrame(rows)
+
+
+def hodges_lehmann_paired(diff: np.ndarray) -> float:
+    """Paired Hodges–Lehmann: median of Walsh averages of a-b."""
+    d = np.asarray(diff, dtype=float)
+    d = d[np.isfinite(d)]
+    n = int(d.size)
+    if n == 0:
+        return float("nan")
+    if n == 1:
+        return float(d[0])
+    walsh = (d[:, None] + d[None, :]) / 2.0
+    return float(np.median(walsh[np.triu_indices(n)]))
+
+
+def average_ranks(wide: pd.DataFrame, higher_is_better: bool = True) -> pd.Series:
+    """Mean rank across rows (rank 1 is best). Ties use average ranks."""
+    ranks = wide.rank(axis=1, method="average", ascending=not higher_is_better)
+    return ranks.mean(axis=0)
+
+
+def friedman_nemenyi(
+    wide: pd.DataFrame,
+    alpha: float = 0.05,
+) -> tuple[dict[str, float | int], pd.DataFrame]:
+    """Friedman omnibus and Nemenyi critical-difference pairs (Demšar).
+
+    Series (or sources) are treated as the blocking factor. That assumption is
+    false when several rows come from one TSB-AD family; use source-level means
+    for a smaller, more honest block.
+    """
+    work = wide.dropna(how="any")
+    cols = [str(c) for c in work.columns]
+    n = int(len(work))
+    k = int(len(cols))
+    summary: dict[str, float | int | str] = {"n": n, "k": k, "alpha": alpha}
+    if n < 2 or k < 2:
+        summary.update(
+            friedman_chi2=float("nan"),
+            friedman_p=float("nan"),
+            cd=float("nan"),
+        )
+        return summary, pd.DataFrame()
+    arrays = [work[c].to_numpy(dtype=float) for c in cols]
+    chi2, p = friedmanchisquare(*arrays)
+    ranks = average_ranks(work)
+    q = float(studentized_range.ppf(1.0 - alpha, k, np.inf)) / float(np.sqrt(2.0))
+    cd = q * float(np.sqrt(k * (k + 1) / (6.0 * n)))
+    summary.update(
+        friedman_chi2=float(chi2),
+        friedman_p=float(p),
+        q_alpha=q,
+        cd=cd,
+    )
+    for c in cols:
+        summary[f"avg_rank_{c}"] = float(ranks[c])
+    rows = []
+    for a, b in combinations(cols, 2):
+        delta = abs(float(ranks[a]) - float(ranks[b]))
+        rows.append(
+            {
+                "a": a,
+                "b": b,
+                "avg_rank_a": float(ranks[a]),
+                "avg_rank_b": float(ranks[b]),
+                "rank_diff": delta,
+                "cd": cd,
+                "nemenyi_sig_0.05": bool(delta > cd),
+            }
+        )
+    return summary, pd.DataFrame(rows)

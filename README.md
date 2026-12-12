@@ -1,5 +1,10 @@
 # telco-kpi-anomaly-benchmark
 
+Telecom KPI series are not used yet: TELCO is behind a paid DataPort login,
+and COOPER has no official anomaly labels. This repository is an honest
+reproduction of a general multivariate benchmark (TSB-AD-M), not a telco
+result. An open labelled mobile-network KPI set is the next data task.
+
 Honest **reproduction** of anomaly detectors on open data. This repository
 does not propose a new method.
 
@@ -15,9 +20,11 @@ LOF matches the CSV (MAE 0.013, Spearman 0.986). A fixed VUS buffer of 100
 was a protocol bug on TAO. sklearn 1.3.2 vs 1.9.1 leaves the IForest table
 identical to within floating-point tolerance on the TSB-AD 1.5 path.
 Replaying the pre-`684d383` detectors (no multivariate `Window.convert`;
-IForest `zscore` on axis 1; scikit-learn 1.9.1, numpy 1.26.4) is
-**consistent with** the GitHub CSV on these 26 files (PCA MAE 0.005;
-IForest MAE 1.35×10⁻¹⁶). Other equivalent paths are not ruled out.
+IForest `zscore` on axis 1; scikit-learn 1.9.1, numpy 1.26.4) matches
+the GitHub CSV on these 26 files (PCA MAE 0.005; IForest MAE 1.35×10⁻¹⁶).
+TSB-AD maintainers **confirmed** that provenance
+([#97](https://github.com/thedatumorg/TSB-AD/issues/97)): the CSV columns
+are `f2bf6b3`, not a regenerated 1.5 table.
 Compact MTAD-GAT: mean 0.404, **median 0.214**. Comparisons use TSB-AD
 **1.5** IForest (**our runs**), not the GitHub table and not the ≤2024
 replay.
@@ -73,8 +80,15 @@ is a training log, not a ranking.
 
 ## TSB-AD-M protocol (sanity check)
 
-To match `multi_mergedTable_VUS-PR.csv` we follow TSB-AD `main.py` and
-`Optimal_Multi_algo_HP_dict`:
+The IForest, PCA and LOF columns in `multi_mergedTable_VUS-PR.csv` are the
+`f2bf6b3` detectors (TSB-AD
+[#97](https://github.com/thedatumorg/TSB-AD/issues/97)); they are not
+TSB-AD 1.5 and not current `main`. Our runs use **PyPI TSB-AD 1.5**. LOF
+matches the CSV on 1.5; it would not on `main` after `9179dee`.
+
+To match that CSV we follow TSB-AD `main.py` and
+`Optimal_Multi_algo_HP_dict` on the **1.5** package, then replay `f2bf6b3`
+when the 1.5 path diverges:
 
 | Detector | Hyperparameters | Series scored |
 |----------|-----------------|---------------|
@@ -140,10 +154,14 @@ Train-loss is in the CSV only. Tables: `results/neural_eval.csv`,
 
 A later **v0.2 log** (not a tagged release) scored **173 of 180** Eval
 files, still TSB-AD 1.5 IForest and the same compact MTAD-GAT HPs. LOF vs
-the GitHub CSV: MAE **0.0052**, Spearman **0.989**. Compact MTAD-GAT mean
-0.350, **median 0.175**. Our-run Holm (n=173): vs IForest p=2.4×10⁻³; vs
-LOF p=6.5×10⁻²¹; vs PCA p=2.2×10⁻³. That is not a ranking. Tables:
-`results/our_runs_v02_summary.md`.
+the GitHub CSV: MAE **0.0052**, Spearman **0.989**. The 1.5-path IForest/PCA
+gap remains (MAE 0.126 / 0.159). 173/180 is not uniform: CreditCard and PSM
+are missing entirely; CATSv2 keeps 1 of 5. Compact MTAD-GAT mean 0.350,
+**median 0.175**. Pairwise p-values on 173 series overstate independence;
+effect sizes and per-source tables are in `results/our_runs_v02_summary.md`.
+The f2bf6b3 replay on these 173 files: IForest MAE **1.39×10⁻¹⁶**;
+skip-window PCA MAE 0.0041. TSB-AD#97 / PR #100: the GitHub CSV is that
+older path, not TSB-AD 1.5.
 
 ## TELCO access (future work; not paid)
 
@@ -221,6 +239,7 @@ requirements.lock.txt                exact freeze at v0.1.1
 reproduce.sh                         one command
 scripts/sklearn_snapshot_eval.py     sklearn 1.3.2 IForest/PCA rerun
 scripts/replay_2024_windowing.py     2024 multivariate Window.convert replay
+scripts/summarize_v02.py             source tables, Holm, Friedman–Nemenyi
 scripts/mtad_gat_eval.py             Tuning then 26 Eval × 3 seeds
 ```
 

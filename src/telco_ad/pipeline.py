@@ -26,6 +26,7 @@ from telco_ad.eval.tsb_protocol import (
     run_official_eval,
     summarize_distribution,
     summarize_seeds,
+    tsb_dataset_family,
 )
 from telco_ad.models.baselines import run_baseline
 from telco_ad.paths import CONFIG_DIR, OUTPUTS_DIR, RAW_DIR, RESULTS_DIR, ensure_dirs
@@ -273,17 +274,12 @@ def _train_score_neural(
     scores = score_mtad_gat(model, scaled, mcfg, context=ctx)
     official = official_vus_pr(scores, labels, data=bundle.values)
     history = extras.get("train_loss") or []
-    source = ""
-    if bundle.name.startswith("00") or "_MSL_" in bundle.name:
-        source = "MSL"
-    elif "_SMAP_" in bundle.name:
-        source = "SMAP"
-    elif "_TAO_" in bundle.name:
-        source = "TAO"
+    file_name = f"{bundle.name}.csv" if not bundle.name.endswith(".csv") else bundle.name
+    family = tsb_dataset_family(file_name)
     return {
-        "file": f"{bundle.name}.csv" if not bundle.name.endswith(".csv") else bundle.name,
+        "file": file_name,
         "dataset": bundle.name,
-        "source": source or bundle.source,
+        "source": family if family != "unknown" else (bundle.source or ""),
         "n": bundle.n_timesteps,
         "n_features": bundle.n_features,
         "detector": "MTAD-GAT (our reimplementation, compact)",

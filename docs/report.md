@@ -2,7 +2,7 @@
 
 **telco-kpi-anomaly-benchmark v0.1.1** — technical report (not a new method).
 2026-12-07. MIT license. Software DOI: 10.5281/zenodo.24918581.
-TELCO belongs in v0.2.
+No telco KPI series are scored here yet. TELCO remains future work.
 
 ## Abstract
 
@@ -261,12 +261,12 @@ tested.
 - Later: `a79f315` zscore after windowing; `9179dee` switches multivariate
   zscore to axis=0.
 
-Skip-window only (no zscore) is consistent with the GitHub PCA column (MAE
-0.0049, Spearman 0.990) and cuts IForest MAE from 0.279 to 0.073.
-Skip-window plus the f2bf6b3 zscore is consistent with the GitHub IForest
-column on these 26 files: MAE **1.35×10⁻¹⁶**, Spearman 1.0
-(`iforest_f2bf6b3_nowindow_zscore.csv`). That match does not prove the
-authors used this path; other equivalent changes are possible.
+Skip-window only (no zscore) matched the GitHub PCA column on these 26
+files (MAE 0.0049, Spearman 0.990) and cuts IForest MAE from 0.279 to 0.073.
+Skip-window plus the f2bf6b3 zscore matched the GitHub IForest column:
+MAE **1.35×10⁻¹⁶**, Spearman 1.0
+(`iforest_f2bf6b3_nowindow_zscore.csv`). TSB-AD maintainers confirmed that
+path on issue #97; see below.
 
 On `008_MSL`, skip-window without zscore is noisy (12 seeds, std 0.134,
 range 0.198–0.563) and **did not reach** the published 0.875 in those 12
@@ -277,10 +277,54 @@ seed noise in those 12 runs.
 **Summary.** sklearn version is ruled out for the 1.5-path gap. IForest/PCA
 HPs were read from instances. Three-seed averaging does not explain MAE
 0.28 on the 1.5 path. Our reference is the current GitHub CSV, not the
-paper PDF. On 26 Eval files the GitHub IForest/PCA columns are consistent
-with the pre-`684d383` detectors at `f2bf6b3` HPs. Draft question:
-`docs/tsb_ad_question.md`. The remaining 154 Eval series were not replayed
-(several files in `TSB-AD-M.zip` exceed 100 MB).
+paper PDF. TSB-AD maintainers later **confirmed** that provenance
+([issue #97](https://github.com/thedatumorg/TSB-AD/issues/97)); the CSV
+was not regenerated after the detector code changed. That is table
+provenance, not a confirmed error in the benchmark.
+
+**Maintainer reply (TSB-AD#97, 2026-12-10) and 173-file replay.**
+[zibranxo](https://github.com/thedatumorg/TSB-AD/issues/97#issuecomment-7598610226)
+confirmed the reconstruction: `multi_mergedTable_VUS-PR.csv` was uploaded in
+`35ba9c3` (re-serialized in `82484f0`) and those baseline columns were not
+regenerated. At upload, IForest/PCA/LOF matched `f2bf6b3`: `sub=False`
+skipped `Window.convert` on multivariate input; IForest/LOF used
+`zscore(..., axis=1, ddof=1)`; PCA used `StandardScaler` without `zscore`;
+`Optimal_Multi` HPs are the same as today. Two later changes moved the
+code without updating the CSV: `684d383`+`6342f12` (package 1.5) dropped
+`sub=False`, defaulted `run_IForest`/`run_PCA` to `slidingWindow=100`, and
+added `zscore` to PCA; `9179dee` (PR
+[#79](https://github.com/thedatumorg/TSB-AD/pull/79)) switched multivariate
+zscore to `axis=0, ddof=0`, so LOF on `main` also diverges. Our LOF match
+is for **PyPI TSB-AD 1.5**, not `main`. The issue comment still says
+`<PR_URL>`; the docs change that references #97 is
+[PR #100](https://github.com/thedatumorg/TSB-AD/pull/100) (unmerged as of
+2026-12-12). Screenshot: `docs/screenshots/tsb_ad_issue97_comment.png`.
+
+The 173-file replay (`scripts/replay_2024_windowing.py --both --eval-list
+configs/tsb_ad_m_eval_v02.txt`; finished 2026-12-12 14:46) extends the 26-file
+check. IForest (no window, zscore axis=1): MAE **1.39×10⁻¹⁶**, Spearman 1.0,
+all 173 files ae < 10⁻¹². Skip-window PCA (still the 1.5 detector, which
+has the extra zscore): MAE **0.0041**, Spearman 0.997; 104/173 agree to
+10⁻¹². The leftover is the `6342f12` zscore vs the CSV’s StandardScaler,
+not a second windowing effect.
+
+On `057_SMD` the maintainer’s numbers are VUS-PR. Our f2bf6b3-path values
+match theirs to 16 decimals. TSB-AD **1.5** IForest (seed 0), recomputed
+on the same file, matches to 16 decimals. Our 1.5 PCA under package 1.5
+(`run_PCA`, always `Window.convert`,
+`Optimal_Multi`) is **0.51414**, not their quoted 1.5 PCA **0.39230**. We
+did not run `main`. Independent check, not a new claim about the benchmark:
+
+| Path | IForest | LOF | PCA |
+|------|---------|-----|-----|
+| f2bf6b3 (theirs / ours) | 0.1046631660276051 | 0.0522205486252020 | 0.2396796282811127 |
+| 1.5 IForest (theirs / ours) | 0.1021908464119747 | (CSV/1.5) 0.05222 | theirs 0.39230 / ours 0.51414 |
+| main (theirs only) | 0.31046 | 0.08840 | 0.51455 |
+
+Tables:
+`results/sklearn_snapshot/iforest_f2bf6b3_nowindow_zscore_v02.csv`,
+`results/sklearn_snapshot/pca_be4f095_windowing_v02.csv`,
+`results/replay_2024_v02_vs_published.md`.
 
 ## 5. Results
 
@@ -375,40 +419,69 @@ Macro pointwise F1, Table VIII: DC-VAE 0.134, MTAD-GAT 0.052, β-MTAD-GAT
 ### 5.4 v0.2 log: 173 of 180 Eval files (not a tagged release)
 
 The v0.1.1 subset is unchanged. A later run scored **173 of 180** Eval
-files (`configs/tsb_ad_m_eval_v02.txt`; seven series ≥50 MB excluded).
-IForest/LOF/PCA finished 2026-12-09 01:06; compact MTAD-GAT (same Tuning
-HPs, 20 epochs, seeds `{0,42,123}`) finished 2026-12-09 12:13. Tables:
+files (`configs/tsb_ad_m_eval_v02.txt`; commit `a0ac185`). IForest/LOF/PCA
+finished 2026-12-09 01:06; compact MTAD-GAT (same Tuning HPs, 20 epochs,
+seeds `{0,42,123}`) finished 2026-12-09 12:13. Tables:
 `results/tsb_ad_m_eval_v02.csv`, `results/neural_eval_v02.csv`,
-`results/our_runs_v02_summary.md`.
+`results/our_runs_v02_summary.md`. No telco KPI series are in this log.
+
+**Coverage.** 173/180 is not a uniform subsample. Seven files ≥50 MB were
+skipped. CreditCard (1/1) and PSM (1/1) are missing entirely; CATSv2 keeps
+1 of 5; SWaT keeps 1 of 2. Full table:
+`results/eval_v02_coverage_by_source.md`.
 
 Vs the GitHub CSV on these 173 files (IForest seed 0): LOF MAE **0.0052**,
-Spearman **0.989**. IForest MAE 0.126, PCA MAE 0.159 — still a fail under
-TSB-AD 1.5, same qualitative gap as §4.4.
+Spearman **0.989**. IForest MAE 0.126, PCA MAE 0.159 — fail under TSB-AD 1.5,
+same gap as §4.4. The f2bf6b3 replay on these 173 files is in §4.4: IForest
+MAE 1.39×10⁻¹⁶; skip-window PCA MAE 0.0041. TSB-AD#97 confirmed the CSV is
+that older path; PR #100 documents it.
 
-Our-run means (IForest = mean over three seeds): IForest 0.257, LOF 0.141,
-PCA 0.431, compact MTAD-GAT 0.350 (median 0.175). Per-series highest:
-PCA 80, MTAD-GAT 58, IForest 29, LOF 6. Holm on the three MTAD-GAT pairs
-(n=173): vs IForest p=2.4×10⁻³; vs LOF p=6.5×10⁻²¹; vs PCA p=2.2×10⁻³.
-That is still **our runs**, not a ranking and not C-MTAD-GAT.
+**By source (primary).** Unweighted means hide Exathlon (n=25, PCA mean
+0.970, compact MTAD-GAT 0.910) and GHL (n=23, all medians ≤0.01). Per-source
+mean and median: `results/our_runs_v02_by_source.md`. Overall seed-mean
+VUS-PR is secondary: IForest 0.257, LOF 0.141, PCA 0.431, compact MTAD-GAT
+0.350 (median 0.175). Per-series highest: PCA 80, MTAD-GAT 58, IForest 29,
+LOF 6.
+
+**Pairwise tests.** Six Wilcoxon signed-rank tests in two Holm families of
+three: `{IForest, LOF, PCA}` and compact MTAD-GAT vs each of those three.
+Friedman–Nemenyi on four detectors is extra
+(`results/our_runs_v02_friedman.md`). The 173 series come from 15 sources
+and are not independent; Wilcoxon and series-level Friedman treat them as
+independent and overstate significance. Source-level Friedman (15 family
+means) has χ²=11.72, p=8.4×10⁻³; Nemenyi CD=1.21 separates LOF from PCA and
+LOF from compact MTAD-GAT only. Compact MTAD-GAT vs IForest and vs PCA are
+not separated at the source level.
+
+On the series-level MTAD-GAT family, write the effect size next to p, not a
+method ranking. Median(MTAD−IForest)=+0.006, Hodges–Lehmann=+0.038,
+p_holm=2.4×10⁻³ (104 vs 69). Median(MTAD−LOF)=+0.070, HL=+0.150,
+p_holm=6.5×10⁻²¹ (145 vs 28). Median(MTAD−PCA)=−0.003, HL=−0.062,
+p_holm=2.2×10⁻³ (82 vs 91). A p of 10⁻³ with a median shift of 0.006 is a
+small stable offset on 173 paired rows, not a claim that one detector is
+better. Hyperparameters remain asymmetric: classical methods use the TSB-AD
+table; compact MTAD-GAT uses one set from a small Tuning subset and 20
+epochs.
 
 ## 6. Limitations
 
 (1) The tagged v0.1.1 slice is 26 of 180 series (MSL, SMAP, TAO). A later
-v0.2 log scored 173 of 180; seven files ≥50 MB (CreditCard, SWaT `172`,
-PSM, three CATSv2) remain unscored. TAO series are not independent.
-(2) IForest and PCA do not match the GitHub CSV under the TSB-AD 1.5 code
-path. Replaying the 2024 windowing rule is consistent with the PCA column
-(MAE 0.185 → 0.0049). Replaying that rule plus IForest `zscore(axis=1,
-ddof=1)` as in commit `f2bf6b3` is consistent with the IForest column on
-these 26 files (MAE 1.35×10⁻¹⁶; scikit-learn 1.9.1, numpy 1.26.4). Other
-equivalent code paths are not ruled out. scikit-learn version (1.3.2 vs
-1.9.1) was ruled out for IForest on the 1.5 path (VUS-PR identical to within
-floating-point tolerance). The method comparison in §5.2 uses TSB-AD 1.5
-IForest, not the ≤2024 replay.
-(3) We have no author checksums for the series files. The replay matches the
-current GitHub CSV to 1e-16 on all 26 scored files, which is consistent with
-our copies matching those used to produce it. We cannot say more about the
-2024 data dump or the table in the paper.
+v0.2 log scored 173 of 180. The seven exclusions ≥50 MB are not a random
+tail: CreditCard and PSM are gone entirely, CATSv2 keeps 1 of 5, SWaT keeps
+1 of 2 (`results/eval_v02_coverage_by_source.md`). Series inside a source
+are not independent; n=173 Wilcoxon p-values overstate that.
+(2) IForest and PCA do not match the GitHub CSV under **PyPI TSB-AD 1.5**
+(sklearn 1.9.1, numpy 1.26.4). Maintainers confirmed on
+[issue #97](https://github.com/thedatumorg/TSB-AD/issues/97) that the CSV
+columns are the `f2bf6b3` detectors (`35ba9c3`): the table was not
+regenerated. That is provenance, not a confirmed benchmark bug. On 173
+files the f2bf6b3 IForest replay matches to MAE 1.39×10⁻¹⁶. Skip-window PCA
+MAE 0.0041 is `StandardScaler` vs the 1.5 `zscore`. Method comparisons in
+§5.2 and §5.4 use package **1.5**, not `main` (after `9179dee` / PR #79 even
+LOF diverges from the CSV).
+(3) We have no author checksums for the series files. The IForest replay
+matches the current GitHub CSV to 1e-16 on 173 scored files. We cannot say
+more about the 2024 data dump or the table in the paper.
 (4) MTAD-GAT is our own compact implementation, not the C-MTAD-GAT of the
 paper's authors; it uses one hyperparameter setting tuned on six Tuning
 series and 20 epochs, and results hold only “in our setup”.
@@ -446,7 +519,9 @@ Compact MTAD-GAT (Tuning, then 26 Eval × 3 seeds):
 .conda/bin/python scripts/mtad_gat_eval.py
 ```
 
-Python 3.10–3.12, `OMP_NUM_THREADS=1`. Code is MIT (`LICENSE`). Dataset
+Python 3.10–3.12, `OMP_NUM_THREADS=1`. Eval and replay used **PyPI
+TSB-AD 1.5** (not a git checkout of `main`), scikit-learn 1.9.1, numpy
+1.26.4. Code is MIT (`LICENSE`). Dataset
 licences and the TELCO access note are in `docs/licenses.md`. Cite Liu &
 Paparrizos (TSB-AD, https://github.com/thedatumorg/TSB-AD), Zhao et al.
 (MTAD-GAT), Malacarne et al. (C-MTAD-GAT), and García González et al.
@@ -458,20 +533,22 @@ Paparrizos (TSB-AD, https://github.com/thedatumorg/TSB-AD), Zhao et al.
 Do not wait for TSB-AD authors or for TELCO access to call v0.1 done. v0.2,
 in order of value:
 
-1. Filed as [TSB-AD#97](https://github.com/thedatumorg/TSB-AD/issues/97)
-   (`docs/tsb_ad_question.md`). Do not wait for a reply. The reconstruction
-   is: on 26 Eval files the GitHub IForest/PCA columns are consistent with
-   pre-`684d383` detectors at `f2bf6b3` HPs.
-2. Treat TSB-AD 1.5 IForest/PCA as a different detector from that CSV
-   unless the authors say otherwise.
+1. **Done.** [TSB-AD#97](https://github.com/thedatumorg/TSB-AD/issues/97)
+   confirmed 2026-12-10; documentation in
+   [PR #100](https://github.com/thedatumorg/TSB-AD/pull/100). 173-file replay
+   in §4.4. Short follow-up comment: `docs/tsb_ad_issue97_followup.md`.
+2. Treat TSB-AD 1.5 IForest/PCA as a different detector from the GitHub CSV
+   (the CSV is `f2bf6b3` / `35ba9c3`). LOF on package 1.5 still matches;
+   LOF on `main` after `9179dee` does not.
 3. TELCO remains future work unless licensed access is obtained. If it is,
    keep a loader only.
 4. A larger neural budget (closer to Zhao et al. / the full Tuning list),
    still labelled “our runs”.
 5. **Done as a log, not a tagged release:** 173 of 180 Eval files scored
-   (`configs/tsb_ad_m_eval_v02.txt`). Numbers in §5.4 and
-   `results/our_runs_v02_summary.md`. Seven exclusions ≥50 MB unchanged.
-   Full Tuning grid, TELCO, and a v0.2 GitHub Release are still open.
+   (`a0ac185`) and the f2bf6b3 replay finished 2026-12-12. Tag v0.2.0 only
+   when these report numbers are committed and a GitHub Release is wanted
+   (new Zenodo version DOI; concept DOI unchanged). Full Tuning grid and an
+   open labelled telco KPI set remain open.
 
 ## References
 

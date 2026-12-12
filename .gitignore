@@ -24,6 +24,7 @@ outputs/
 *.ckpt
 *.pkl
 *.log
+*.pid
 
 # keep committed result tables and the published TSB-AD reference
 !results/

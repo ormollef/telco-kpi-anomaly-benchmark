@@ -1,8 +1,14 @@
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from telco_ad.eval.stats import holm_adjust, pairwise_wilcoxon_holm
+from telco_ad.eval.stats import (
+    friedman_nemenyi,
+    hodges_lehmann_paired,
+    holm_adjust,
+    pairwise_wilcoxon_holm,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,3 +38,37 @@ def test_wilcoxon_holm_reproduces_our_runs_table():
         assert abs(match["p"] - row["p"]) < 1e-10
         if pd.notna(row["p_holm"]):
             assert abs(match["p_holm"] - row["p_holm"]) < 1e-10
+        assert "hodges_lehmann_a-b" in match.index
+
+
+def test_hodges_lehmann_paired_is_median_for_symmetric_shift():
+    diff = np.array([0.2, 0.2, 0.2, 0.2])
+    assert abs(hodges_lehmann_paired(diff) - 0.2) < 1e-12
+
+
+def test_friedman_nemenyi_balanced_ranks_not_significant():
+    wide = pd.DataFrame(
+        {
+            "A": [0.3, 0.2, 0.1],
+            "B": [0.2, 0.1, 0.3],
+            "C": [0.1, 0.3, 0.2],
+        }
+    )
+    summary, pairs = friedman_nemenyi(wide)
+    assert summary["n"] == 3
+    assert (pairs["nemenyi_sig_0.05"] == False).all()  # noqa: E712
+
+
+def test_friedman_nemenyi_separated_ranks():
+    n = 20
+    wide = pd.DataFrame(
+        {
+            "A": np.linspace(0.9, 1.0, n),
+            "B": np.linspace(0.4, 0.5, n),
+            "C": np.linspace(0.0, 0.1, n),
+        }
+    )
+    summary, pairs = friedman_nemenyi(wide)
+    assert summary["friedman_p"] < 0.05
+    ac = pairs[(pairs["a"] == "A") & (pairs["b"] == "C")].iloc[0]
+    assert bool(ac["nemenyi_sig_0.05"]) is True
