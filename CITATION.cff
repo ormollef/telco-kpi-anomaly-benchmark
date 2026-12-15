@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "Cite this software for the reproduction pipeline; cite the original papers for methods and datasets."
 title: "telco-kpi-anomaly-benchmark"
-version: "0.1.1"
-doi: 10.5281/zenodo.24918581
-date-released: "2026-12-07"
+version: "0.2.0"
+doi: 10.5281/zenodo.24918580
+date-released: "2026-12-15"
 license: MIT
 type: software
 url: "https://github.com/ormollef/telco-kpi-anomaly-benchmark"

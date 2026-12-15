@@ -1,4 +1,4 @@
-# TSB-AD 1.5 IForest/LOF/PCA on 173 Eval files — Wilcoxon + Holm
+# PyPI TSB-AD==1.5 IForest/LOF/PCA on 173 Eval files — Wilcoxon + Holm
 
 Six pairwise Wilcoxon tests were run in two Holm families of three. This table is family 1. Effect size is median(a−b) and Hodges–Lehmann; p-values are not a method ranking. Series are not independent.
 

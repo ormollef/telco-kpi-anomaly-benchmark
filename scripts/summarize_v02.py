@@ -163,7 +163,7 @@ def main() -> int:
     class_w.to_csv(RESULTS_DIR / "tsb_ad_m_eval_v02_wilcoxon.csv", index=False)
     mtad_w.to_csv(RESULTS_DIR / "our_runs_v02_wilcoxon.csv", index=False)
     (RESULTS_DIR / "tsb_ad_m_eval_v02_wilcoxon.md").write_text(
-        "# TSB-AD 1.5 IForest/LOF/PCA on 173 Eval files — Wilcoxon + Holm\n\n"
+        "# PyPI TSB-AD==1.5 IForest/LOF/PCA on 173 Eval files — Wilcoxon + Holm\n\n"
         "Six pairwise Wilcoxon tests were run in two Holm families of three. "
         "This table is family 1. Effect size is median(a−b) and Hodges–Lehmann; "
         "p-values are not a method ranking. Series are not independent.\n\n"
@@ -232,10 +232,10 @@ def main() -> int:
     summary.write_text(
         "\n".join(
             [
-                "# Our runs on 173 of 180 TSB-AD-M Eval files (not a tagged release)",
+                "# Our runs on 173 of 180 TSB-AD-M Eval files (v0.2.0)",
                 "",
                 "Not a method ranking. Compact MTAD-GAT uses Tuning HPs (window 64, GRU 64,",
-                "20 epochs) frozen before Eval. IForest is TSB-AD **1.5** (always",
+                "20 epochs) frozen before Eval. IForest is **PyPI TSB-AD==1.5** (always",
                 "`Window.convert`), mean over seeds `{0,42,123}`. Seven series ≥50 MB were",
                 "skipped (`configs/tsb_ad_m_eval_v02_excluded.txt`). TELCO was not run.",
                 "",
@@ -244,13 +244,13 @@ def main() -> int:
                 "173/180 is not a uniform subsample. CreditCard and PSM are missing entirely;",
                 "CATSv2 keeps 1 of 5. Table: `results/eval_v02_coverage_by_source.md`.",
                 "",
-                "## vs GitHub VUS-PR CSV (IForest seed 0, TSB-AD 1.5 path)",
+                "## vs GitHub VUS-PR CSV (IForest seed 0, PyPI TSB-AD==1.5 path)",
                 "",
                 "| Detector | n | Mean ours | Mean published | MAE | Spearman | Check |",
                 "|----------|---|-----------|----------------|-----|----------|--------|",
                 "| LOF | 173 | 0.141 | 0.142 | **0.0052** | **0.989** | pass |",
-                "| IForest | 173 | 0.259 | 0.205 | 0.126 | 0.756 | fail under TSB-AD 1.5 |",
-                "| PCA | 173 | 0.431 | 0.314 | 0.159 | 0.843 | fail under TSB-AD 1.5 |",
+                "| IForest | 173 | 0.259 | 0.205 | 0.126 | 0.756 | fail under PyPI TSB-AD==1.5 |",
+                "| PCA | 173 | 0.431 | 0.314 | 0.159 | 0.843 | fail under PyPI TSB-AD==1.5 |",
                 "",
                 "Same pattern as v0.1.1 on 26 files: LOF matches the CSV; IForest/PCA on the",
                 "1.5 path do not. " + replay_line,
@@ -281,7 +281,7 @@ def main() -> int:
                 "Hodges–Lehmann of a−b; a p of 10⁻³ with median difference 0.006 is a small",
                 "stable shift, not a method ranking.",
                 "",
-                "Compact MTAD-GAT vs TSB-AD 1.5 IForest/PCA still uses one HP set from a",
+                "Compact MTAD-GAT vs PyPI TSB-AD==1.5 IForest/PCA still uses one HP set from a",
                 "small Tuning subset and 20 epochs.",
                 "",
             ]
