@@ -47,6 +47,7 @@ Publication date (v0.1.1): 2026-12-07
 v0.2.0 date: 2026-12-15  
 v0.1.1 version DOI: [10.5281/zenodo.24918581](https://doi.org/10.5281/zenodo.24918581)  
 Concept DOI: [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580)  
+Joint report (2026-12-16): [10.5281/zenodo.25277664](https://doi.org/10.5281/zenodo.25277664) (concept [10.5281/zenodo.25277663](https://doi.org/10.5281/zenodo.25277663)); record https://zenodo.org/records/25277664; screenshot `docs/screenshots/zenodo_25277664.png`  
 GitHub Release v0.1.1: https://github.com/ormollef/telco-kpi-anomaly-benchmark/releases/tag/v0.1.1  
 GitHub Release v0.2.0: https://github.com/ormollef/telco-kpi-anomaly-benchmark/releases/tag/v0.2.0  
 Zenodo (v0.1.1 record): https://zenodo.org/records/24918581  

@@ -163,7 +163,7 @@ The scoring protocol can be reused on a new corpus if the package version is pin
 
 A pooled mean hides the source split. On TSB-AD-M, PCA's 0.431 is in large part Exathlon; GHL is near zero for every method in this set. On EON, A and E sit near the random reference while G–J do not. A single mean over either corpus hides that split.
 
-Seed and metric window can move VUS-PR by more than the gap between Isolation Forest, compact MTAD-GAT, and ATH on EON. Isolation Forest seed 0 versus the three-seed mean is 0.073 on the pooled figure; window 192 versus native is 0.120. Those three methods are not ordered by a pooled mean on ten dependent series.
+Seed and the VUS window can move VUS-PR by more than the gap among Isolation Forest seed 0, compact MTAD-GAT, and ATH on EON. Isolation Forest seed 0 versus the three-seed mean is 0.073 on the pooled figure; window 192 versus native is 0.120 for Isolation Forest. Table 7 does not include compact MTAD-GAT; the order change at window 192 is among the classical detectors only. Those three methods are not ordered by a pooled mean on ten dependent series.
 
 LOF is the weakest of the four detectors in the unweighted TSB-AD-M table and the weakest on EON. That fragment repeats. PCA as the usual winner on TSB-AD-M does not: on EON, PCA (0.436) sits below Isolation Forest seed 0 (0.539) and ATH (0.553). Winner counts (PCA 80 of 173 on TSB-AD-M) are not a statement about cell KPI.
 
@@ -175,7 +175,7 @@ EON1-Cell-U is synthetic. Expert similarity to real cell KPI is the authors' cla
 
 TSB-AD-M is 173 of 180 Eval files. The seven exclusions are the large files, not a random tail. Series inside a source family are dependent; n=173 Wilcoxon p-values overstate that.
 
-One metric window is the native `find_length_rank` value. Table 7 shows that another round number (192) changes both levels and the classical order. One hyperparameter dictionary per method, taken from TSB-AD, is used throughout. No search was run on EON.
+One metric window is the native `find_length_rank` value. Table 7 shows that another round number (192) changes both levels and the classical order; compact MTAD-GAT was not re-scored at 96 or 192. One hyperparameter dictionary per method, taken from TSB-AD, is used throughout. No search was run on EON.
 
 ATH is Z-Score plus Algorithm 1, not the original QBSD implementation. Compact MTAD-GAT is not the official MTAD-GAT or C-MTAD-GAT code; on EON the feature graph is unused. The PCA disagreement with the maintainers on `057_SMD` under PyPI TSB-AD==1.5 is unresolved.
 
