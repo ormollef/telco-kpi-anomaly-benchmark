@@ -73,3 +73,12 @@ references:
     year: 2023
     doi: 10.21227/skpg-0539
     notes: "IEEE DataPort. Login required; dblp lists access:closed. Not redistributed here."
+  - type: report
+    title: "Do general TSAD benchmarks transfer to telecom KPIs?"
+    authors:
+      - family-names: Zhizhkov
+        given-names: Aleksei
+        orcid: "https://orcid.org/0009-0009-3018-2486"
+    year: 2026
+    doi: 10.5281/zenodo.25277664
+    notes: "Concept DOI 10.5281/zenodo.25277663."

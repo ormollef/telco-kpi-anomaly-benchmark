@@ -2,7 +2,7 @@
 
 Aleksei Zhizhkov  
 Independent researcher · ORCID [0009-0009-3018-2486](https://orcid.org/0009-0009-3018-2486)  
-16 December 2026 · technical report (not a new method)
+16 December 2026 · technical report (not a new method) · doi:[10.5281/zenodo.25277664](https://doi.org/10.5281/zenodo.25277664)
 
 TSB-AD-M ranks detectors on a mixed public collection. This note reruns that protocol on 173 of 180 Eval series and then, unchanged in the scoring function, on EON1-Cell-U: ten labelled synthetic cell KPIs. LOF matches the GitHub VUS-PR table. Isolation Forest and PCA do not under PyPI TSB-AD==1.5; the maintainers confirmed those columns were produced by earlier detector code ([TSB-AD#97](https://github.com/thedatumorg/TSB-AD/issues/97)). On EON, Isolation Forest (seed 0), a compact MTAD-GAT, and a Z-Score ATH baseline differ by 0.014 in mean VUS-PR, inside Isolation Forest's seed spread. Setting the metric window to two days moves Isolation Forest by 0.12. A pooled TSB-AD-M ranking is not recovered as a ranking on these ten series.
 
@@ -181,7 +181,7 @@ ATH is Z-Score plus Algorithm 1, not the original QBSD implementation. Compact M
 
 ## 8. Reproduction
 
-Code and metric tables (no EON CSV, no TSB-AD zip):
+This note: doi:[10.5281/zenodo.25277664](https://doi.org/10.5281/zenodo.25277664) (concept [10.5281/zenodo.25277663](https://doi.org/10.5281/zenodo.25277663)). Code and metric tables (no EON CSV, no TSB-AD zip):
 
 - <https://github.com/ormollef/telco-kpi-anomaly-benchmark> tag **v0.2.0**. Concept DOI [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580); v0.1.1 version DOI [10.5281/zenodo.24918581](https://doi.org/10.5281/zenodo.24918581).
 - <https://github.com/ormollef/eon-kpi-anomaly-benchmark> tag **v0.1.1**. Download EON1-Cell-U from [EricssonResearch/eon](https://github.com/EricssonResearch/eon) into `data/raw/` (`eon-ad download`). Follow the stricter of CC BY-ND / CC BY-NC-ND; do not commit the CSV.
@@ -211,3 +211,5 @@ An AI coding assistant was used while writing code and documentation. The listed
 9. A. Zhizhkov. telco-kpi-anomaly-benchmark v0.2.0. doi:10.5281/zenodo.24918580
 
 10. A. Zhizhkov. eon-kpi-anomaly-benchmark v0.1.1. https://github.com/ormollef/eon-kpi-anomaly-benchmark
+
+11. A. Zhizhkov. Do general TSAD benchmarks transfer to telecom KPIs? Technical report, 2026. doi:10.5281/zenodo.25277664

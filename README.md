@@ -36,7 +36,8 @@ The headline claim of the repo — reproducing C-MTAD-GAT on **TELCO** — is
 closed`; we do not pay for a DataPort subscription. TELCO is future work.
 See [TELCO access](#telco-access-future-work-not-paid).
 
-Joint write-up with the EON1-Cell-U log: `docs/technical_report.md`.
+Joint write-up with the EON1-Cell-U log: `docs/technical_report.md`
+(doi:[10.5281/zenodo.25277664](https://doi.org/10.5281/zenodo.25277664)).
 
 Version **v0.2.0**. Concept DOI:
 [10.5281/zenodo.24918580](https://doi.org/10.5281/zenodo.24918580)
